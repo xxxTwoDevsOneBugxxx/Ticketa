@@ -1,0 +1,102 @@
+name: Server CI/CD
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'apps/server/**'
+      - '.github/workflows/server-ci-cd.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'apps/server/**'
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Test (.NET + Testcontainers)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/server
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+
+      - name: Restore dependencies
+        run: dotnet restore TicketaSol.slnx
+
+      - name: Run unit and integration tests
+        run: dotnet test Ticketa.Tests/Ticketa.Tests.csproj --configuration Release --verbosity normal
+
+  build:
+    name: Build & Publish API
+    needs: test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/server
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+
+      - name: Publish Ticketa.API
+        run: dotnet publish Ticketa.API/Ticketa.API.csproj --configuration Release --output ./publish
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ticketa-api-publish
+          path: apps/server/publish
+          retention-days: 5
+
+  deploy:
+    name: Deploy to MonsterASP
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: windows-latest
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ticketa-api-publish
+          path: ./publish
+
+      - name: Deploy via WebDeploy (MSDeploy)
+        shell: pwsh
+        env:
+          MONSTER_SERVER: site67010.siteasp.net
+          MONSTER_USERNAME: ${{ secrets.MONSTER_USERNAME }}
+          MONSTER_PASSWORD: ${{ secrets.MONSTER_PASSWORD }}
+        run: |
+          $msdeploy = "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          if (-not (Test-Path $msdeploy)) {
+            Write-Error "msdeploy.exe not found at $msdeploy"
+            exit 1
+          }
+
+          $sourcePath = (Resolve-Path "./publish").Path
+          $dest = "contentPath=`"$env:MONSTER_USERNAME`",computerName=`"https://$($env:MONSTER_SERVER):8172/msdeploy.axd?site=$($env:MONSTER_USERNAME)`",userName=`"$env:MONSTER_USERNAME`",password=`"$env:MONSTER_PASSWORD`",authType=`"Basic`""
+
+          & $msdeploy `
+            -verb:sync `
+            -source:contentPath="$sourcePath" `
+            -dest:$dest `
+            -allowUntrusted `
+            -enableRule:AppOffline `
+            -enableRule:DoNotDeleteRule `
+            -skip:objectName=filePath,absolutePath="appsettings\.Production\.json"
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
