@@ -64,7 +64,7 @@ jobs:
     name: Deploy to MonsterASP
     needs: build
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - name: Download build artifact
         uses: actions/download-artifact@v4
@@ -72,32 +72,35 @@ jobs:
           name: ticketa-api-publish
           path: ./publish
 
-      - name: Deploy via WebDeploy (MSDeploy)
-        shell: pwsh
+      - name: Take site offline (prevent IIS file lock)
         env:
-          MONSTER_SERVER: site67010.siteasp.net
           MONSTER_USERNAME: ${{ secrets.MONSTER_USERNAME }}
           MONSTER_PASSWORD: ${{ secrets.MONSTER_PASSWORD }}
         run: |
-          $PSNativeCommandArgumentPassing = 'Legacy'
-          $msdeploy = "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe"
-          if (-not (Test-Path $msdeploy)) {
-            Write-Error "msdeploy.exe not found at $msdeploy"
-            exit 1
-          }
+          echo "Deploying update..." > app_offline.htm
+          curl -sS --user "$MONSTER_USERNAME:$MONSTER_PASSWORD" \
+            -T app_offline.htm "ftp://site67010.siteasp.net/wwwroot/app_offline.htm" || true
+          sleep 3
 
-          $sourcePath = (Resolve-Path "./publish").Path
-          $dest = "contentPath='$env:MONSTER_USERNAME',computerName='https://$($env:MONSTER_SERVER):8172/msdeploy.axd?site=$($env:MONSTER_USERNAME)',userName='$env:MONSTER_USERNAME',password='$env:MONSTER_PASSWORD',authType='Basic'"
+      - name: Deploy via FTP to MonsterASP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: site67010.siteasp.net
+          username: ${{ secrets.MONSTER_USERNAME }}
+          password: ${{ secrets.MONSTER_PASSWORD }}
+          local-dir: ./publish/
+          server-dir: /wwwroot/
+          protocol: ftp
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/appsettings.Production.json
 
-          & $msdeploy `
-            -verb:sync `
-            "-source:contentPath='$sourcePath'" `
-            "-dest:$dest" `
-            -allowUntrusted `
-            -enableRule:AppOffline `
-            -enableRule:DoNotDeleteRule `
-            "-skip:objectName=filePath,absolutePath='appsettings\.Production\.json'"
-
-          if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
-          }
+      - name: Bring site back online
+        if: always()
+        env:
+          MONSTER_USERNAME: ${{ secrets.MONSTER_USERNAME }}
+          MONSTER_PASSWORD: ${{ secrets.MONSTER_PASSWORD }}
+        run: |
+          curl -sS --user "$MONSTER_USERNAME:$MONSTER_PASSWORD" \
+            -Q "DELE /wwwroot/app_offline.htm" "ftp://site67010.siteasp.net/" || true
