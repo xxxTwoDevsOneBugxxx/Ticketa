@@ -79,6 +79,7 @@ jobs:
           MONSTER_USERNAME: ${{ secrets.MONSTER_USERNAME }}
           MONSTER_PASSWORD: ${{ secrets.MONSTER_PASSWORD }}
         run: |
+          $PSNativeCommandArgumentPassing = 'Legacy'
           $msdeploy = "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe"
           if (-not (Test-Path $msdeploy)) {
             Write-Error "msdeploy.exe not found at $msdeploy"
@@ -86,16 +87,16 @@ jobs:
           }
 
           $sourcePath = (Resolve-Path "./publish").Path
-          $dest = "contentPath=`"$env:MONSTER_USERNAME`",computerName=`"https://$($env:MONSTER_SERVER):8172/msdeploy.axd?site=$($env:MONSTER_USERNAME)`",userName=`"$env:MONSTER_USERNAME`",password=`"$env:MONSTER_PASSWORD`",authType=`"Basic`""
+          $dest = "contentPath='$env:MONSTER_USERNAME',computerName='https://$($env:MONSTER_SERVER):8172/msdeploy.axd?site=$($env:MONSTER_USERNAME)',userName='$env:MONSTER_USERNAME',password='$env:MONSTER_PASSWORD',authType='Basic'"
 
           & $msdeploy `
             -verb:sync `
-            -source:contentPath="$sourcePath" `
-            -dest:$dest `
+            "-source:contentPath='$sourcePath'" `
+            "-dest:$dest" `
             -allowUntrusted `
             -enableRule:AppOffline `
             -enableRule:DoNotDeleteRule `
-            -skip:objectName=filePath,absolutePath="appsettings\.Production\.json"
+            "-skip:objectName=filePath,absolutePath='appsettings\.Production\.json'"
 
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
