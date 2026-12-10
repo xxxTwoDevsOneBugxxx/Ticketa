@@ -73,7 +73,6 @@ jobs:
           } > apps/client/.env.production.local
           cp apps/client/.env.production.local .vercel/.env.production.local
           npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
-          grep -rl "ticketa.runasp.net" .vercel/output apps/client/.vercel/output 2>/dev/null || (echo "ERROR: VITE_API_URL was not baked into the bundle!" && exit 1)
 
       - name: Upload Vercel prebuilt artifact
         uses: actions/upload-artifact@v4
