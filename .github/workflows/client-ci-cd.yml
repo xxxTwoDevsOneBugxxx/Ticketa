@@ -62,6 +62,12 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          if [ -f ".vercel/.env.production.local" ]; then
+            cp .vercel/.env.production.local apps/client/.env.production.local
+          fi
+          if ! grep -q "^VITE_API_URL=" apps/client/.env.production.local 2>/dev/null; then
+            echo "VITE_API_URL=https://ticketa.runasp.net/api" >> apps/client/.env.production.local
+          fi
           npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
 
       - name: Upload Vercel prebuilt artifact
