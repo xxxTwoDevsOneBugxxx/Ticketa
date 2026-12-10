@@ -37,12 +37,9 @@ jobs:
         run: npm test
 
   build:
-    name: Build Vite App
+    name: Build Vite App (Vercel Prebuilt)
     needs: test
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/client
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -54,23 +51,28 @@ jobs:
           cache: npm
           cache-dependency-path: apps/client/package-lock.json
 
-      - name: Install dependencies
+      - name: Install client dependencies
+        working-directory: apps/client
         run: npm ci
 
-      - name: Build production bundle
+      - name: Pull Vercel environment & build prebuilt output
         env:
-          VITE_API_URL: ${{ secrets.VITE_API_URL || 'https://ticketa.runasp.net/api' }}
-          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
-          VITE_STRIPE_PUBLIC_KEY: ${{ secrets.VITE_STRIPE_PUBLIC_KEY }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          npm run build
-          cp vercel.json dist/vercel.json
+          npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
 
-      - name: Upload build artifact
+      - name: Upload Vercel prebuilt artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ticketa-client-dist
-          path: apps/client/dist
+          name: ticketa-client-prebuilt
+          path: |
+            .vercel/project.json
+            .vercel/output
+            apps/client/.vercel/output
+          include-hidden-files: true
           retention-days: 5
 
   deploy:
@@ -79,20 +81,20 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
-      - name: Download build artifact
+      - name: Download Vercel prebuilt artifact
         uses: actions/download-artifact@v4
         with:
-          name: ticketa-client-dist
-          path: ./dist
+          name: ticketa-client-prebuilt
+          path: .
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Deploy prebuilt dist to Vercel
+      - name: Deploy prebuilt artifact to Vercel
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: npx --yes vercel@latest deploy ./dist --prod --yes --token="$VERCEL_TOKEN"
+        run: npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
