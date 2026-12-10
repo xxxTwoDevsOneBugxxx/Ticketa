@@ -60,19 +60,18 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VITE_API_URL: ${{ secrets.VITE_API_URL || 'https://ticketa.runasp.net/api' }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          VITE_STRIPE_PUBLIC_KEY: ${{ secrets.VITE_STRIPE_PUBLIC_KEY }}
         run: |
           npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
-          set -a
-          [ -f ".vercel/.env.production.local" ] && source .vercel/.env.production.local
-          [ -f "apps/client/.vercel/.env.production.local" ] && source apps/client/.vercel/.env.production.local
-          set +a
-          export VITE_API_URL="${VITE_API_URL:-https://ticketa.runasp.net/api}"
-          echo "Using VITE_API_URL=$VITE_API_URL"
+          rm -f .vercel/.env.production.local apps/client/.vercel/.env.production.local
           {
-            [ -f ".vercel/.env.production.local" ] && cat .vercel/.env.production.local
-            [ -f "apps/client/.vercel/.env.production.local" ] && cat apps/client/.vercel/.env.production.local
             echo "VITE_API_URL=$VITE_API_URL"
+            [ -n "$VITE_GOOGLE_CLIENT_ID" ] && echo "VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID"
+            [ -n "$VITE_STRIPE_PUBLIC_KEY" ] && echo "VITE_STRIPE_PUBLIC_KEY=$VITE_STRIPE_PUBLIC_KEY"
           } > apps/client/.env.production.local
+          cp apps/client/.env.production.local .vercel/.env.production.local
           npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
           grep -rl "ticketa.runasp.net" .vercel/output apps/client/.vercel/output 2>/dev/null || (echo "ERROR: VITE_API_URL was not baked into the bundle!" && exit 1)
 
