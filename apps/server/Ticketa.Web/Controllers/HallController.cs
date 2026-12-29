@@ -45,7 +45,7 @@ namespace Ticketa.Web.Controllers
           seatsPerRow = h.SeatsPerRow,
           totalSeats = h.TotalSeats,
           visibleSeatCount = template.VisibleSeatCount,
-          hasShowtimes = h.Showtimes.Any()
+          hasShowtimes = h.Showtimes.Count > 0
         };
       }).ToList();
       return Json(new { data = result });
@@ -228,8 +228,11 @@ namespace Ticketa.Web.Controllers
     /// </summary>
     private async Task<bool> IsHallExist(string name, HallType? type = null, int excludedId = 0)
     {
+      var normalizedName = name.Trim().ToLowerInvariant();
       return await _uow.Halls.AnyAsync(h =>
-          h.Name.ToLower() == name.Trim().ToLower()
+#pragma warning disable CA1304, CA1311, CA1862 // EF Core translates string.ToLower() to SQL LOWER(); culture-aware overloads are not translatable.
+          h.Name.ToLower() == normalizedName
+#pragma warning restore CA1304, CA1311, CA1862
           && (type == null || h.Type == type)
           && h.Id != excludedId);
     }

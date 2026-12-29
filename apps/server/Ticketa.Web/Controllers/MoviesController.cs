@@ -55,7 +55,7 @@ namespace Ticketa.Web.Controllers
     [RequirePermission(Movies.Import)]
     public async Task<IActionResult> Import(MovieImportVM vm, CancellationToken cancellationToken)
     {
-      if (vm.SelectedTmdbIds is null || !vm.SelectedTmdbIds.Any())
+      if (vm.SelectedTmdbIds is null || vm.SelectedTmdbIds.Count == 0)
       {
         TempData["Error"] = "Please select at least one movie.";
         vm.AvailableMovies = (await _tmdbService.GetPopularMoviesAsync(cancellationToken)).ToList();
@@ -64,7 +64,7 @@ namespace Ticketa.Web.Controllers
 
       var result = await _movieService.ImportMoviesAsync(vm.SelectedTmdbIds, cancellationToken);
 
-      if (result.ImportedTitles.Any())
+      if (result.ImportedTitles.Count > 0)
         TempData["Success"] = $"Imported: {string.Join(", ", result.ImportedTitles)}";
 
       if (result.SkippedCount > 0)

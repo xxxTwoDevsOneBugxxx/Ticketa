@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 using Ticketa.Core.Entities;
 using Ticketa.Web.ViewModels;
 
-[Route("[controller]/[action]")]
-public class AuthController : Controller
+namespace Ticketa.Web.Controllers
+{
+  [Route("[controller]/[action]")]
+  public class AuthController : Controller
 {
   private readonly UserManager<AppUser> _userManager;
   private readonly SignInManager<AppUser> _signInManger;
@@ -63,6 +65,7 @@ public class AuthController : Controller
   {
     await _signInManger.SignOutAsync();
     Response.Cookies.Delete("theme");
-    return RedirectToAction(nameof(Login));
+      return RedirectToAction(nameof(Login));
+    }
   }
 }
