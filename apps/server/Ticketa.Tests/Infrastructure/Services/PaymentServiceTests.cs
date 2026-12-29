@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
@@ -80,7 +81,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region CreateIntentAsync Tests
 
     [Fact]
-    public async Task CreateIntentAsync_WhenShowtimeNotFound_ReturnsNullAndNeverCallsStripeOrSaves()
+    public async Task CreateIntentAsyncWhenShowtimeNotFoundReturnsNullAndNeverCallsStripeOrSaves()
     {
       // Arrange
       var dto = new CreatePaymentIntentDto
@@ -107,7 +108,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateIntentAsync_WhenDuplicatePendingPaymentExists_ReturnsCachedIntentWithoutCallingStripe()
+    public async Task CreateIntentAsyncWhenDuplicatePendingPaymentExistsReturnsCachedIntentWithoutCallingStripe()
     {
       // Arrange
       var seats = new List<SeatDto>
@@ -153,7 +154,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateIntentAsync_WithValidSeats_CalculatesAmountInMinorUnitsAndCreatesPendingPayment()
+    public async Task CreateIntentAsyncWithValidSeatsCalculatesAmountInMinorUnitsAndCreatesPendingPayment()
     {
       // Arrange: Standard Hall ($100 base): Row 1 Regular (100) + Row 10 VIP (150) = 250 Total
       var showtime = new ShowtimeBuilder()
@@ -226,7 +227,7 @@ namespace Ticketa.Tests.Infrastructure.Services
       Assert.Equal(25000, capturedOptions.Amount);
       Assert.Equal("AED", capturedOptions.Currency);
       Assert.Equal(DefaultUserId, capturedOptions.Metadata["userId"]);
-      Assert.Equal(DefaultShowtimeId.ToString(), capturedOptions.Metadata["showtimeId"]);
+      Assert.Equal(DefaultShowtimeId.ToString(CultureInfo.InvariantCulture), capturedOptions.Metadata["showtimeId"]);
 
       // Verify DB Payment entity
       Assert.NotNull(capturedPayment);
@@ -245,7 +246,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region ConfirmAsync Tests
 
     [Fact]
-    public async Task ConfirmAsync_WhenPaymentIntentStatusNotSucceeded_ReturnsFailureAndNeverCreatesBooking()
+    public async Task ConfirmAsyncWhenPaymentIntentStatusNotSucceededReturnsFailureAndNeverCreatesBooking()
     {
       // Arrange: Payment incomplete on Stripe (e.g. requires_payment_method)
       var incompleteIntent = new PaymentIntent
@@ -269,7 +270,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ConfirmAsync_WhenUserIdDoesNotMatchIntentMetadata_ReturnsUnauthorizedFailure()
+    public async Task ConfirmAsyncWhenUserIdDoesNotMatchIntentMetadataReturnsUnauthorizedFailure()
     {
       // Arrange: Intent belongs to "attacker-999" but called by "user-123"
       var stolenIntent = new PaymentIntent
@@ -297,7 +298,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ConfirmAsync_WhenPaymentAlreadyCompletedInDb_ReturnsCachedSuccessAndNeverCreatesBooking()
+    public async Task ConfirmAsyncWhenPaymentAlreadyCompletedInDbReturnsCachedSuccessAndNeverCreatesBooking()
     {
       // Arrange: Idempotency check: Payment is already Completed
       var seatsJson = JsonSerializer.Serialize(new List<SeatDto> { new() { Row = 1, SeatNumber = 1 } });
@@ -308,7 +309,7 @@ namespace Ticketa.Tests.Infrastructure.Services
         Metadata = new Dictionary<string, string>
         {
           { "userId", DefaultUserId },
-          { "showtimeId", DefaultShowtimeId.ToString() },
+          { "showtimeId", DefaultShowtimeId.ToString(CultureInfo.InvariantCulture) },
           { "seats", seatsJson }
         }
       };
@@ -341,7 +342,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ConfirmAsync_WhenPaymentSucceeded_CompletesPaymentGeneratesQrAndSendsEmail()
+    public async Task ConfirmAsyncWhenPaymentSucceededCompletesPaymentGeneratesQrAndSendsEmail()
     {
       // Arrange
       var seats = new List<SeatDto> { new() { Row = 1, SeatNumber = 1 } };
@@ -353,7 +354,7 @@ namespace Ticketa.Tests.Infrastructure.Services
         Metadata = new Dictionary<string, string>
         {
           { "userId", DefaultUserId },
-          { "showtimeId", DefaultShowtimeId.ToString() },
+          { "showtimeId", DefaultShowtimeId.ToString(CultureInfo.InvariantCulture) },
           { "seats", seatsJson }
         }
       };
@@ -414,7 +415,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ConfirmAsync_WhenBookingReturnsSeatConflict_TriggersStripeRefundAndMarksPaymentRefunded()
+    public async Task ConfirmAsyncWhenBookingReturnsSeatConflictTriggersStripeRefundAndMarksPaymentRefunded()
     {
       // Arrange: Payment passed on Stripe, but concurrent user grabbed seat
       var seats = new List<SeatDto> { new() { Row = 1, SeatNumber = 1 } };
@@ -426,7 +427,7 @@ namespace Ticketa.Tests.Infrastructure.Services
         Metadata = new Dictionary<string, string>
         {
           { "userId", DefaultUserId },
-          { "showtimeId", DefaultShowtimeId.ToString() },
+          { "showtimeId", DefaultShowtimeId.ToString(CultureInfo.InvariantCulture) },
           { "seats", seatsJson }
         }
       };
@@ -480,7 +481,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ConfirmAsync_WhenEmailSendingThrows_BookingStillSucceeds()
+    public async Task ConfirmAsyncWhenEmailSendingThrowsBookingStillSucceeds()
     {
       // Arrange: Email service throws (e.g. SMTP connection timeout)
       var seats = new List<SeatDto> { new() { Row = 1, SeatNumber = 1 } };
@@ -492,7 +493,7 @@ namespace Ticketa.Tests.Infrastructure.Services
         Metadata = new Dictionary<string, string>
         {
           { "userId", DefaultUserId },
-          { "showtimeId", DefaultShowtimeId.ToString() },
+          { "showtimeId", DefaultShowtimeId.ToString(CultureInfo.InvariantCulture) },
           { "seats", seatsJson }
         }
       };

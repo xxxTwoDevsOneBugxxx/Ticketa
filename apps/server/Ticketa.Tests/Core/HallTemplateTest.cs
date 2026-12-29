@@ -8,7 +8,7 @@ namespace Ticketa.Tests.Core
     [InlineData(10, 12, 10, 110)]
     [InlineData(14, 16, 10, 214)]
     [InlineData(6, 8, 10, 38)]
-    public void VisibleAndInvisibleSeatCount_CalculateCorrectly(int rows, int seatsPerRow, int expectedInvisible, int expectedVisible)
+    public void VisibleAndInvisibleSeatCountCalculateCorrectly(int rows, int seatsPerRow, int expectedInvisible, int expectedVisible)
     {
       // Arrange
       var hall = new HallTemplate { Rows = rows, SeatsPerRow = seatsPerRow };

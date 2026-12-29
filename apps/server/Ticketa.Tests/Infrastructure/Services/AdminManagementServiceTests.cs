@@ -10,11 +10,16 @@ using Xunit;
 
 namespace Ticketa.Tests.Infrastructure.Services
 {
-  public class AdminManagementServiceTests
+  public sealed class AdminManagementServiceTests : IDisposable
   {
     private readonly Mock<UserManager<AppUser>> _mockUserManager;
     private readonly ApplicationDbContext _context;
     private readonly AdminManagementService _sut;
+
+    public void Dispose()
+    {
+      _context.Dispose();
+    }
 
     public AdminManagementServiceTests()
     {
@@ -29,7 +34,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateUserAsync_WhenPasswordMissing_ReturnsFailure()
+    public async Task CreateUserAsyncWhenPasswordMissingReturnsFailure()
     {
       // Arrange
       var dto = new AdminUserUpsertDto { Email = "admin@example.com", Password = null };
@@ -43,7 +48,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateUserAsync_WhenValid_CreatesUserAndAssignsRole()
+    public async Task CreateUserAsyncWhenValidCreatesUserAndAssignsRole()
     {
       // Arrange
       var dto = new AdminUserUpsertDto
@@ -74,7 +79,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateUserAsync_WhenUserNotFound_ReturnsFailure()
+    public async Task UpdateUserAsyncWhenUserNotFoundReturnsFailure()
     {
       // Arrange
       _mockUserManager
@@ -92,7 +97,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateUserAsync_WhenValid_UpdatesFieldsRolesAndResetsPasswordIfProvided()
+    public async Task UpdateUserAsyncWhenValidUpdatesFieldsRolesAndResetsPasswordIfProvided()
     {
       // Arrange
       var user = new AppUser
@@ -156,7 +161,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetAdminUsersAsync_ReturnsOnlyUsersWithAdminRoles()
+    public async Task GetAdminUsersAsyncReturnsOnlyUsersWithAdminRoles()
     {
       // Arrange: Seed users and roles
       var adminRole = new AppRole("Admin") { Id = "r-admin", IsAdminRole = true };

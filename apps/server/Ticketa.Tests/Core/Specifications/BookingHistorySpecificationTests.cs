@@ -63,7 +63,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void UpcomingFilter_FiltersFutureShowtimes_AndOrdersByStartTimeAscending()
+    public void UpcomingFilterFiltersFutureShowtimesAndOrdersByStartTimeAscending()
     {
       // Arrange
       var spec = new BookingHistorySpecification("user-1", page: 1, pageSize: 10, filter: BookingHistoryFilter.Upcoming);
@@ -83,7 +83,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void PastFilter_FiltersPastShowtimes_AndOrdersByStartTimeDescending()
+    public void PastFilterFiltersPastShowtimesAndOrdersByStartTimeDescending()
     {
       // Arrange
       var spec = new BookingHistorySpecification("user-1", page: 1, pageSize: 10, filter: BookingHistoryFilter.Past);
@@ -103,7 +103,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void AllFilter_IncludesAllShowtimesForUser_AndOrdersByBookedAtDescending()
+    public void AllFilterIncludesAllShowtimesForUserAndOrdersByBookedAtDescending()
     {
       // Arrange
       var spec = new BookingHistorySpecification("user-1", page: 1, pageSize: 10, filter: BookingHistoryFilter.All);
@@ -122,7 +122,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void Paging_CalculatesPageOffsetAndPageSizeCorrectly()
+    public void PagingCalculatesPageOffsetAndPageSizeCorrectly()
     {
       // Arrange: Page 2 with PageSize 10 -> Skip = 10, Take = 10
       var spec = new BookingHistorySpecification("user-1", page: 2, pageSize: 10);
@@ -134,7 +134,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void BookingHistoryCountSpecification_AppliesIdenticalFilter()
+    public void BookingHistoryCountSpecificationAppliesIdenticalFilter()
     {
       // Arrange
       var spec = new BookingHistoryCountSpecification("user-1", BookingHistoryFilter.Upcoming);

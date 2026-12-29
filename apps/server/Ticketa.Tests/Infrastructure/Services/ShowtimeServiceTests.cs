@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Microsoft.Extensions.Configuration;
 using Moq;
@@ -60,7 +61,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region GetAllAsync & GetHallsAsync Tests
 
     [Fact]
-    public async Task GetAllAsync_WhenCalled_ReturnsGroupedMovieShowtimes()
+    public async Task GetAllAsyncWhenCalledReturnsGroupedMovieShowtimes()
     {
       // Arrange
       var movie = new Movie { Id = 1, Title = "Avatar", RuntimeMinutes = 160, Genres = [new Genre { Name = "Sci-Fi" }] };
@@ -93,7 +94,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetAllAsync_WhenMultipleShowtimesForSameMovieWithDistinctInstances_GroupsUnderSingleMovie()
+    public async Task GetAllAsyncWhenMultipleShowtimesForSameMovieWithDistinctInstancesGroupsUnderSingleMovie()
     {
       // Arrange
       var hall1 = new Hall { Id = 1, Name = "IMAX 1", Type = HallType.IMAX };
@@ -143,7 +144,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetHallsAsync_ReturnsMappedHalls()
+    public async Task GetHallsAsyncReturnsMappedHalls()
     {
       // Arrange
       var halls = new List<Hall>
@@ -169,7 +170,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region CreateAsync Tests
 
     [Fact]
-    public async Task CreateAsync_WhenStartTimeInPast_ReturnsPastError()
+    public async Task CreateAsyncWhenStartTimeInPastReturnsPastError()
     {
       // Arrange
       var dto = new ShowtimeUpsertDto
@@ -190,7 +191,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WhenStartTimeLessThan5HoursFromNow_Returns5HourAdvanceError()
+    public async Task CreateAsyncWhenStartTimeLessThan5HoursFromNowReturns5HourAdvanceError()
     {
       // Arrange: 2 hours into future (< 5 hours)
       var dto = new ShowtimeUpsertDto
@@ -211,7 +212,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WhenMovieNotFound_ReturnsMovieNotFoundError()
+    public async Task CreateAsyncWhenMovieNotFoundReturnsMovieNotFoundError()
     {
       // Arrange
       var dto = new ShowtimeUpsertDto
@@ -235,7 +236,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WhenHallNotFound_ReturnsHallNotFoundError()
+    public async Task CreateAsyncWhenHallNotFoundReturnsHallNotFoundError()
     {
       // Arrange
       var dto = new ShowtimeUpsertDto
@@ -266,7 +267,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WhenTurnaroundBufferHasConflict_ReturnsConflictError()
+    public async Task CreateAsyncWhenTurnaroundBufferHasConflictReturnsConflictError()
     {
       // Arrange
       var startTime = DateTime.UtcNow.AddHours(6);
@@ -302,7 +303,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WhenValid_CalculatesEndTimeWith15MinBufferAndCreatesScheduledShowtime()
+    public async Task CreateAsyncWhenValidCalculatesEndTimeWith15MinBufferAndCreatesScheduledShowtime()
     {
       // Arrange: Movie runtime = 120 mins. Buffer = 15 mins -> EndTime = StartTime + 135 mins
       var startTime = DateTime.UtcNow.AddHours(6);
@@ -358,7 +359,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region UpdateAsync Tests
 
     [Fact]
-    public async Task UpdateAsync_WhenStartTimeInPast_ReturnsPastError()
+    public async Task UpdateAsyncWhenStartTimeInPastReturnsPastError()
     {
       // Arrange
       var dto = new ShowtimeUpsertDto
@@ -378,7 +379,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateAsync_WhenStartTimeLessThan5HoursFromNow_Returns5HourAdvanceError()
+    public async Task UpdateAsyncWhenStartTimeLessThan5HoursFromNowReturns5HourAdvanceError()
     {
       // Arrange
       var dto = new ShowtimeUpsertDto
@@ -397,7 +398,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateAsync_WhenShowtimeNotFound_ReturnsShowtimeNotFoundError()
+    public async Task UpdateAsyncWhenShowtimeNotFoundReturnsShowtimeNotFoundError()
     {
       // Arrange
       var dto = new ShowtimeUpsertDto
@@ -420,7 +421,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateAsync_WhenExistingShowtimeStartsInLessThan5Hours_ReturnsCannotEditError()
+    public async Task UpdateAsyncWhenExistingShowtimeStartsInLessThan5HoursReturnsCannotEditError()
     {
       // Arrange: Existing showtime is starting in 2 hours (too soon to reschedule)
       var dto = new ShowtimeUpsertDto
@@ -449,7 +450,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateAsync_WhenShowtimeAlreadyCompleted_ReturnsCompletedError()
+    public async Task UpdateAsyncWhenShowtimeAlreadyCompletedReturnsCompletedError()
     {
       // Arrange: Completed showtimes are immutable
       var dto = new ShowtimeUpsertDto
@@ -479,7 +480,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateAsync_WhenValid_UpdatesStartTimeEndTimePriceAndSaves()
+    public async Task UpdateAsyncWhenValidUpdatesStartTimeEndTimePriceAndSaves()
     {
       // Arrange
       var newStart = DateTime.UtcNow.AddHours(8);
@@ -529,7 +530,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region DeleteAsync Tests
 
     [Fact]
-    public async Task DeleteAsync_WhenShowtimeNotFound_ReturnsShowtimeNotFoundError()
+    public async Task DeleteAsyncWhenShowtimeNotFoundReturnsShowtimeNotFoundError()
     {
       // Arrange
       _mockShowtimeRepo
@@ -546,7 +547,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task DeleteAsync_WhenShowtimeHasBookings_ReturnsCannotRemoveError()
+    public async Task DeleteAsyncWhenShowtimeHasBookingsReturnsCannotRemoveError()
     {
       // Arrange: Financial audit integrity check
       var showtime = new ShowtimeBuilder().WithId(DefaultShowtimeId).Build();
@@ -568,7 +569,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task DeleteAsync_WhenUnbooked_DeletesShowtimeAndSaves()
+    public async Task DeleteAsyncWhenUnbookedDeletesShowtimeAndSaves()
     {
       // Arrange
       var showtime = new ShowtimeBuilder().WithId(DefaultShowtimeId).Build();
@@ -594,7 +595,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region GetSeatMapAsync Tests
 
     [Fact]
-    public async Task GetSeatMapAsync_WhenShowtimeNotFound_ReturnsNull()
+    public async Task GetSeatMapAsyncWhenShowtimeNotFoundReturnsNull()
     {
       // Arrange
       _mockShowtimeRepo
@@ -609,7 +610,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetSeatMapAsync_WhenShowtimeExists_SynthesizesVirtualLayoutWithPricingAndBookedSeats()
+    public async Task GetSeatMapAsyncWhenShowtimeExistsSynthesizesVirtualLayoutWithPricingAndBookedSeats()
     {
       // Arrange
       var showtime = new ShowtimeBuilder()
@@ -655,10 +656,10 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region SaveBatchAsync Tests
 
     [Fact]
-    public async Task SaveBatchAsync_WithValidBatchChanges_PerformsCreateUpdateDeleteAndCommits()
+    public async Task SaveBatchAsyncWithValidBatchChangesPerformsCreateUpdateDeleteAndCommits()
     {
       // Arrange
-      var startTime = DateTime.UtcNow.AddHours(6).ToString("yyyy-MM-ddTHH:mm:ss");
+      var startTime = DateTime.UtcNow.AddHours(6).ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
       var dto = new ShowtimeBatchSaveDto
       {
         Date = "2026-09-08",
@@ -724,10 +725,10 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task SaveBatchAsync_WhenBatchItemsHaveErrors_PopulatesErrorsAndCalculatesSuccess()
+    public async Task SaveBatchAsyncWhenBatchItemsHaveErrorsPopulatesErrorsAndCalculatesSuccess()
     {
       // Arrange: Item 1 valid create; Item 2 delete fails because showtime has bookings
-      var startTime = DateTime.UtcNow.AddHours(6).ToString("yyyy-MM-ddTHH:mm:ss");
+      var startTime = DateTime.UtcNow.AddHours(6).ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
       var dto = new ShowtimeBatchSaveDto
       {
         Date = "2026-09-08",

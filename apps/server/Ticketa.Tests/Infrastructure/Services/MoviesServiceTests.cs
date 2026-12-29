@@ -52,7 +52,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region UpdateStatusAsync & Archiving Tests
 
     [Fact]
-    public async Task UpdateStatusAsync_WhenStatusSetToArchived_SetsIsArchivedTrueAndArchivedAt()
+    public async Task UpdateStatusAsyncWhenStatusSetToArchivedSetsIsArchivedTrueAndArchivedAt()
     {
       // Arrange
       var movie = new Movie
@@ -82,7 +82,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateStatusAsync_WhenStatusSetToActive_ResetsIsArchivedFalseAndClearsArchivedAt()
+    public async Task UpdateStatusAsyncWhenStatusSetToActiveResetsIsArchivedFalseAndClearsArchivedAt()
     {
       // Arrange: Reactivating an archived movie
       var movie = new Movie
@@ -112,7 +112,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateStatusAsync_WhenMovieNotFound_ReturnsFalse()
+    public async Task UpdateStatusAsyncWhenMovieNotFoundReturnsFalse()
     {
       // Arrange
       _mockMovieRepo
@@ -133,7 +133,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region DeleteAsync Tests
 
     [Fact]
-    public async Task DeleteAsync_WhenMovieNotFound_ReturnsMovieNotFoundError()
+    public async Task DeleteAsyncWhenMovieNotFoundReturnsMovieNotFoundError()
     {
       // Arrange
       _mockMovieRepo
@@ -150,7 +150,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task DeleteAsync_WhenMovieHasAssociatedShowtimes_BlocksDeletion()
+    public async Task DeleteAsyncWhenMovieHasAssociatedShowtimesBlocksDeletion()
     {
       // Arrange: Deletion safety check
       var movie = new Movie { Id = DefaultMovieId, Title = "Avatar" };
@@ -172,7 +172,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task DeleteAsync_WhenMovieHasZeroShowtimes_DeletesMovieAndSaves()
+    public async Task DeleteAsyncWhenMovieHasZeroShowtimesDeletesMovieAndSaves()
     {
       // Arrange
       var movie = new Movie { Id = DefaultMovieId, Title = "Avatar" };
@@ -198,7 +198,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region TMDB & Movie Discovery Tests
 
     [Fact]
-    public async Task SearchMoviesAsync_ReturnsMappedSearchResultList()
+    public async Task SearchMoviesAsyncReturnsMappedSearchResultList()
     {
       // Arrange
       var tmdbResults = new List<TmdbMovieDto>
@@ -230,7 +230,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetAllActiveAsync_ReturnsActiveMoviesForDropdown()
+    public async Task GetAllActiveAsyncReturnsActiveMoviesForDropdown()
     {
       // Arrange
       var activeMovies = new List<Movie>
@@ -253,7 +253,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetComingSoonMoviesAsync_ReturnsComingSoonMovies()
+    public async Task GetComingSoonMoviesAsyncReturnsComingSoonMovies()
     {
       // Arrange
       var comingSoonMovies = new List<Movie>
@@ -287,7 +287,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetTopBookedMoviesAsync_CallsRepository()
+    public async Task GetTopBookedMoviesAsyncCallsRepository()
     {
       // Arrange
       var topMovies = new List<TopBookedMovieDto>
@@ -309,7 +309,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ImportMoviesAsync_WhenNewMovies_ImportsAndSavesGenresAndMovies()
+    public async Task ImportMoviesAsyncWhenNewMoviesImportsAndSavesGenresAndMovies()
     {
       // Arrange
       var tmdbIds = new List<int> { 550 };
@@ -354,7 +354,7 @@ namespace Ticketa.Tests.Infrastructure.Services
       var result = await _sut.ImportMoviesAsync(tmdbIds, default);
 
       // Assert
-      Assert.Equal(1, result.ImportedTitles.Count);
+      Assert.Single(result.ImportedTitles);
       Assert.Equal("Fight Club", result.ImportedTitles[0]);
       Assert.Equal(0, result.FailedCount);
 

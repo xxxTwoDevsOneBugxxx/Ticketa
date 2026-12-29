@@ -12,7 +12,7 @@ namespace Ticketa.Tests.Core.Specifications
     #region ShowtimeCloseBookingsSpecification Tests
 
     [Fact]
-    public void CloseBookings_WhenSessionStartsInLessThan10Mins_MatchesForClosing()
+    public void CloseBookingsWhenSessionStartsInLessThan10MinsMatchesForClosing()
     {
       // Arrange
       var showtime = new Showtime
@@ -34,7 +34,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void CloseBookings_WhenSessionSoldOutStartsIn5Mins_MatchesForClosing()
+    public void CloseBookingsWhenSessionSoldOutStartsIn5MinsMatchesForClosing()
     {
       // Arrange
       var showtime = new Showtime
@@ -56,7 +56,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void CloseBookings_WhenSessionStartsIn1Hour_ExcludedFromClosing()
+    public void CloseBookingsWhenSessionStartsIn1HourExcludedFromClosing()
     {
       // Arrange: Starts in 60 minutes (> 10 mins)
       var showtime = new Showtime
@@ -78,7 +78,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void CloseBookings_WhenAlreadyArchived_ExcludedFromClosing()
+    public void CloseBookingsWhenAlreadyArchivedExcludedFromClosing()
     {
       // Arrange
       var showtime = new Showtime
@@ -104,7 +104,7 @@ namespace Ticketa.Tests.Core.Specifications
     #region ShowtimeCompletionSpecification Tests
 
     [Fact]
-    public void CompletionSpec_WhenCompletedAndEndTimePassed_MatchesForArchiving()
+    public void CompletionSpecWhenCompletedAndEndTimePassedMatchesForArchiving()
     {
       // Arrange: Ended 10 minutes ago
       var showtime = new Showtime
@@ -126,7 +126,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void CompletionSpec_WhenEndTimeInFuture_ExcludedFromArchiving()
+    public void CompletionSpecWhenEndTimeInFutureExcludedFromArchiving()
     {
       // Arrange: Completed status, but movie is still playing (EndTime in future)
       var showtime = new Showtime
@@ -148,7 +148,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void CompletionSpec_WhenAlreadyArchived_ExcludedFromArchiving()
+    public void CompletionSpecWhenAlreadyArchivedExcludedFromArchiving()
     {
       // Arrange
       var showtime = new Showtime

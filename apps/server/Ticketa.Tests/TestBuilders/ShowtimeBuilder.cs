@@ -12,7 +12,6 @@ namespace Ticketa.Tests.TestBuilders
     private DateTime _endTime = DateTime.UtcNow.AddHours(8);
     private decimal _price = 100m;
     private ShowtimeStatus _status = ShowtimeStatus.Scheduled;
-    private bool _isArchived = false;
     private Hall _hall = new Hall
     {
       Id = 1,
@@ -85,7 +84,6 @@ namespace Ticketa.Tests.TestBuilders
         EndTime = _endTime,
         Price = _price,
         Status = _status,
-        IsArchived = _isArchived,
         Hall = _hall,
         Movie = _movie
       };

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -79,7 +80,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateIntentAsync_UsesDeterministicStripeIdempotencyKey()
+    public async Task CreateIntentAsyncUsesDeterministicStripeIdempotencyKey()
     {
       // Arrange
       var showtime = new ShowtimeBuilder().WithId(DefaultShowtimeId).Build();
@@ -118,7 +119,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateIntentAsync_WhenConcurrentCollisionThrowsDbUpdateException_ConvergesAndReturnsWinningPayment()
+    public async Task CreateIntentAsyncWhenConcurrentCollisionThrowsDbUpdateExceptionConvergesAndReturnsWinningPayment()
     {
       // Arrange: First check returns null, but when saving, another concurrent request already saved
       var showtime = new ShowtimeBuilder().WithId(DefaultShowtimeId).Build();
@@ -164,7 +165,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ConfirmAsync_WhenPaymentAlreadyRefunded_ReturnsConflictAndNeverCallsStripeRefundOrCreatesBooking()
+    public async Task ConfirmAsyncWhenPaymentAlreadyRefundedReturnsConflictAndNeverCallsStripeRefundOrCreatesBooking()
     {
       // Arrange
       var seats = new List<SeatDto> { new() { Row = 1, SeatNumber = 1 } };
@@ -175,7 +176,7 @@ namespace Ticketa.Tests.Infrastructure.Services
         Metadata = new Dictionary<string, string>
         {
           { "userId", DefaultUserId },
-          { "showtimeId", DefaultShowtimeId.ToString() },
+          { "showtimeId", DefaultShowtimeId.ToString(CultureInfo.InvariantCulture) },
           { "seats", JsonSerializer.Serialize(seats) }
         }
       };
@@ -203,7 +204,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ConfirmAsync_WhenGenuineConflictTriggersStripeRefund_UsesDeterministicRefundIdempotencyKey()
+    public async Task ConfirmAsyncWhenGenuineConflictTriggersStripeRefundUsesDeterministicRefundIdempotencyKey()
     {
       // Arrange
       var seats = new List<SeatDto> { new() { Row = 1, SeatNumber = 1 } };
@@ -214,7 +215,7 @@ namespace Ticketa.Tests.Infrastructure.Services
         Metadata = new Dictionary<string, string>
         {
           { "userId", DefaultUserId },
-          { "showtimeId", DefaultShowtimeId.ToString() },
+          { "showtimeId", DefaultShowtimeId.ToString(CultureInfo.InvariantCulture) },
           { "seats", JsonSerializer.Serialize(seats) }
         }
       };
@@ -254,7 +255,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ConfirmAsync_WhenBookingAlreadyCreatedFromPreviousCrash_ReconcilesWithoutRefunding()
+    public async Task ConfirmAsyncWhenBookingAlreadyCreatedFromPreviousCrashReconcilesWithoutRefunding()
     {
       // Arrange: Payment was saved with BookingReference, but crashed before marking Completed
       var seats = new List<SeatDto> { new() { Row = 1, SeatNumber = 1 } };
@@ -265,7 +266,7 @@ namespace Ticketa.Tests.Infrastructure.Services
         Metadata = new Dictionary<string, string>
         {
           { "userId", DefaultUserId },
-          { "showtimeId", DefaultShowtimeId.ToString() },
+          { "showtimeId", DefaultShowtimeId.ToString(CultureInfo.InvariantCulture) },
           { "seats", JsonSerializer.Serialize(seats) }
         }
       };

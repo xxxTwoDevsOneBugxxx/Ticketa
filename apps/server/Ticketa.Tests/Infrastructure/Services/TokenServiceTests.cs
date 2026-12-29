@@ -29,7 +29,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public void GenerateAccessToken_EmbedsUserIdNameEmailAndRoles()
+    public void GenerateAccessTokenEmbedsUserIdNameEmailAndRoles()
     {
       // Arrange
       var user = new AppUser
@@ -68,7 +68,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public void GenerateRefreshToken_ReturnsBase64StringWithExpectedLength()
+    public void GenerateRefreshTokenReturnsBase64StringWithExpectedLength()
     {
       // Act
       var token1 = _sut.GenerateRefreshToken();

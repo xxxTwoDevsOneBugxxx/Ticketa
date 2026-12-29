@@ -61,7 +61,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void Constructor_Default_ExcludesArchivedMovies()
+    public void ConstructorDefaultExcludesArchivedMovies()
     {
       // Arrange
       var spec = new MovieSpecification(archivedOnly: false);
@@ -75,7 +75,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void Constructor_ArchivedOnlyTrue_IncludesOnlyArchivedMovies()
+    public void ConstructorArchivedOnlyTrueIncludesOnlyArchivedMovies()
     {
       // Arrange
       var spec = new MovieSpecification(archivedOnly: true);
@@ -90,7 +90,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void ApplyFilters_WithStatusAndSearch_CombinesBothConditions()
+    public void ApplyFiltersWithStatusAndSearchCombinesBothConditions()
     {
       // Arrange: Active movies containing "Incep"
       var spec = new MovieSpecification(MovieStatus.Active, "Incep", archivedOnly: false);
@@ -104,7 +104,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void ApplyFilters_WithStatusOnly_FiltersByStatus()
+    public void ApplyFiltersWithStatusOnlyFiltersByStatus()
     {
       // Arrange
       var spec = new MovieSpecification(MovieStatus.ComingSoon, null, archivedOnly: false);
@@ -118,7 +118,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void ApplyFilters_WithSearchOnly_FiltersByTitleContains()
+    public void ApplyFiltersWithSearchOnlyFiltersByTitleContains()
     {
       // Arrange
       var spec = new MovieSpecification(null, "Inter", archivedOnly: false);
@@ -141,7 +141,7 @@ namespace Ticketa.Tests.Core.Specifications
     [InlineData(6, "asc", "Inception", "Interstellar")]// Runtime: 148 -> 169
     [InlineData(6, "desc", "Interstellar", "Inception")]// Runtime: 169 -> 148
     [InlineData(99, "desc", "Tenet", "Inception")]    // Default: ImportedAt desc
-    public void ApplyOrdering_OrdersCorrectlyByColumnAndDirection(int column, string direction, string expectedFirst, string expectedLast)
+    public void ApplyOrderingOrdersCorrectlyByColumnAndDirection(int column, string direction, string expectedFirst, string expectedLast)
     {
       // Arrange (Filtering non-archived movies)
       var spec = new MovieSpecification(null, null, column, direction, 0, 10, archivedOnly: false);
@@ -164,7 +164,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void Constructor_WithOrderByStatus_SortsByStatus()
+    public void ConstructorWithOrderByStatusSortsByStatus()
     {
       // Arrange
       var spec = new MovieSpecification(null, null, 0, "asc", 0, 10, archivedOnly: false, orderByStatus: true);
@@ -184,7 +184,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void Constructor_WithIncludes_AddsGenresAndCast()
+    public void ConstructorWithIncludesAddsGenresAndCast()
     {
       // Arrange
       var spec = new MovieSpecification(1, includeGenres: true, includeCast: true);

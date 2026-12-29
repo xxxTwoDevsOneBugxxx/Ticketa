@@ -13,12 +13,12 @@ namespace Ticketa.Tests.TestBuilders
     private decimal _totalAmount = 100m;
     private string _currency = "AED";
     private PaymentStatus _status = PaymentStatus.Pending;
-    private string? _bookingReference = null;
+    private string? _bookingReference;
     private string _seatHash = "1:1";
     private int _seatCount = 1;
     private DateTime _createdAt = DateTime.UtcNow;
-    private DateTime? _completedAt = null;
-    private DateTime? _refundedAt = null;
+    private DateTime? _completedAt;
+    private DateTime? _refundedAt;
     private List<PaymentSeat> _paymentSeats = new();
 
     public PaymentBuilder WithId(int id)

@@ -33,7 +33,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetAllAsync_DataTableRequest_ReturnsPaginatedDataTableResult()
+    public async Task GetAllAsyncDataTableRequestReturnsPaginatedDataTableResult()
     {
       // Arrange
       var request = new DataTableRequestsDto { Draw = 1, Start = 0, Length = 10 };
@@ -63,7 +63,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task RefundAsync_WhenPaymentNotFound_ReturnsFailure()
+    public async Task RefundAsyncWhenPaymentNotFoundReturnsFailure()
     {
       // Arrange
       _mockPaymentRepo
@@ -79,7 +79,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task RefundAsync_WhenAlreadyRefunded_ReturnsFailure()
+    public async Task RefundAsyncWhenAlreadyRefundedReturnsFailure()
     {
       // Arrange
       var payment = new Payment { Id = 1, Status = PaymentStatus.Refunded };
@@ -96,7 +96,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task RefundAsync_WhenValid_TriggersStripeRefundUpdatesStatusAndCancelsBookings()
+    public async Task RefundAsyncWhenValidTriggersStripeRefundUpdatesStatusAndCancelsBookings()
     {
       // Arrange
       var payment = new Payment

@@ -1,4 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System.Globalization;
+using System.Security.Cryptography;
 using Ticketa.Core.Entities;
 using Ticketa.Core.Enums;
 using Ticketa.Infrastructure.Data;
@@ -35,10 +37,10 @@ namespace Ticketa.Tests.Concurrency
         }
 
         private static string GenerateBookingReference() =>
-            $"TKT-{DateTime.UtcNow:yyyyMMdd}-{Random.Shared.Next(1000, 9999)}";
+            $"TKT-{DateTime.UtcNow.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{RandomNumberGenerator.GetInt32(1000, 10000).ToString(CultureInfo.InvariantCulture)}";
 
         [Fact]
-        public async Task MultiSeatBooking_WhenOneSeatViolatesDatabaseUniqueConstraint_RollsBackEntireOperationAtDatabaseLevel()
+        public async Task MultiSeatBookingWhenOneSeatViolatesDatabaseUniqueConstraintRollsBackEntireOperationAtDatabaseLevel()
         {
             // =========================================================================
             // 1. Initial State / Setup: 1 Hall, 1 Movie, 1 Showtime, 2 Users
@@ -65,7 +67,7 @@ namespace Ticketa.Tests.Concurrency
                 var movie = new Movie
                 {
                     Title = $"Atomicity-Movie-{Guid.NewGuid():N}",
-                    TmdbId = Random.Shared.Next(10000, 99999),
+                    TmdbId = RandomNumberGenerator.GetInt32(10000, 99999),
                     Status = MovieStatus.Active,
                     RuntimeMinutes = 120
                 };

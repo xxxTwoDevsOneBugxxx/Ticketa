@@ -12,8 +12,8 @@ namespace Ticketa.Tests.TestBuilders
     private string _lastName = "Doe";
     private DateOnly _dateOfBirth = new(1995, 5, 20);
     private string _theme = "light";
-    private string? _verificationCode = null;
-    private DateTime? _verificationCodeExpiry = null;
+    private string? _verificationCode;
+    private DateTime? _verificationCodeExpiry;
     private string? _refreshToken = "valid-refresh-token-xyz";
     private DateTime? _refreshTokenExpiry = DateTime.UtcNow.AddDays(7);
 

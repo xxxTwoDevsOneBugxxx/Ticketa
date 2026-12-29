@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Globalization;
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -48,7 +50,7 @@ namespace Ticketa.Tests.Concurrency
     }
 
     [Fact]
-    public async Task CreateIntentAsync_ConcurrentRequests_ConvergeOnSingleDatabasePaymentRecord()
+    public async Task CreateIntentAsyncConcurrentRequestsConvergeOnSingleDatabasePaymentRecord()
     {
       // 1. Arrange: Seed 1 Hall, 1 Movie, 1 Showtime, 1 User
       int showtimeId;
@@ -69,7 +71,7 @@ namespace Ticketa.Tests.Concurrency
         var movie = new Movie
         {
           Title = $"Idem-Movie-{Guid.NewGuid():N}",
-          TmdbId = Random.Shared.Next(100000, 999999),
+          TmdbId = RandomNumberGenerator.GetInt32(100000, 999999),
           Status = MovieStatus.Active,
           RuntimeMinutes = 110
         };
@@ -170,7 +172,7 @@ namespace Ticketa.Tests.Concurrency
     }
 
     [Fact]
-    public async Task ConfirmAsync_WhenRepeated_ReturnsCachedSuccessWithoutCreatingDuplicateBookings()
+    public async Task ConfirmAsyncWhenRepeatedReturnsCachedSuccessWithoutCreatingDuplicateBookings()
     {
       // 1. Arrange: Seed 1 Hall, 1 Movie, 1 Showtime, 1 User, 1 Pending Payment
       int showtimeId;
@@ -193,7 +195,7 @@ namespace Ticketa.Tests.Concurrency
         var movie = new Movie
         {
           Title = $"Confirm-Movie-{Guid.NewGuid():N}",
-          TmdbId = Random.Shared.Next(100000, 999999),
+          TmdbId = RandomNumberGenerator.GetInt32(100000, 999999),
           Status = MovieStatus.Active,
           RuntimeMinutes = 110
         };
@@ -251,7 +253,7 @@ namespace Ticketa.Tests.Concurrency
             Metadata = new Dictionary<string, string>
             {
               { "userId", userId },
-              { "showtimeId", showtimeId.ToString() },
+              { "showtimeId", showtimeId.ToString(CultureInfo.InvariantCulture) },
               { "seats", seatsJson }
             }
           });
@@ -288,7 +290,7 @@ namespace Ticketa.Tests.Concurrency
     }
 
     [Fact]
-    public async Task ConfirmPayment_ConcurrentRequestsForSamePayment_CreateSingleBooking()
+    public async Task ConfirmPaymentConcurrentRequestsForSamePaymentCreateSingleBooking()
     {
       // 1. Preconditions / Arrange:
       // Seed 1 Hall, 1 Movie, 1 Showtime, 1 User, 1 Pending Payment with 3 seats (A1, A2, A3)
@@ -317,7 +319,7 @@ namespace Ticketa.Tests.Concurrency
         var movie = new Movie
         {
           Title = $"Concurrent-Movie-{Guid.NewGuid():N}",
-          TmdbId = Random.Shared.Next(100000, 999999),
+          TmdbId = RandomNumberGenerator.GetInt32(100000, 999999),
           Status = MovieStatus.Active,
           RuntimeMinutes = 120
         };
@@ -376,7 +378,7 @@ namespace Ticketa.Tests.Concurrency
             Metadata = new Dictionary<string, string>
             {
               { "userId", userId },
-              { "showtimeId", showtimeId.ToString() },
+              { "showtimeId", showtimeId.ToString(CultureInfo.InvariantCulture) },
               { "seats", seatsJson }
             }
           });
@@ -474,7 +476,7 @@ namespace Ticketa.Tests.Concurrency
       }
     }
 
-    private static IServiceProvider BuildServiceProvider(string connectionString, PaymentIntentService stripeService, RefundService refundService)
+    private static ServiceProvider BuildServiceProvider(string connectionString, PaymentIntentService stripeService, RefundService refundService)
     {
       var services = new ServiceCollection();
       services.AddLogging(builder => builder.AddConsole());

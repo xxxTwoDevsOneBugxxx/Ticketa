@@ -8,8 +8,7 @@ namespace Ticketa.Tests.Concurrency
 {
     public class MsSqlDatabaseFixture : IAsyncLifetime
     {
-        private readonly MsSqlContainer _container = new MsSqlBuilder()
-            .WithImage("mcr.microsoft.com/mssql/server:2022-latest")
+        private readonly MsSqlContainer _container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
             .WithPassword("Strong_P@ssw0rd!123")
             .Build();
 

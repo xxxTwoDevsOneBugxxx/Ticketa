@@ -16,7 +16,7 @@ namespace Ticketa.Tests.Infrastructure.Authorization
     }
 
     [Fact]
-    public async Task HandleRequirementAsync_WhenUserHasMatchingPermissionClaim_SucceedsRequirement()
+    public async Task HandleRequirementAsyncWhenUserHasMatchingPermissionClaimSucceedsRequirement()
     {
       // Arrange
       var user = new ClaimsPrincipal(new ClaimsIdentity(
@@ -37,7 +37,7 @@ namespace Ticketa.Tests.Infrastructure.Authorization
     }
 
     [Fact]
-    public async Task HandleRequirementAsync_WhenUserHasDifferentPermissionClaim_FailsExplicitly()
+    public async Task HandleRequirementAsyncWhenUserHasDifferentPermissionClaimFailsExplicitly()
     {
       // Arrange: User has "movies:view" but endpoint requires "movies:delete"
       var user = new ClaimsPrincipal(new ClaimsIdentity(
@@ -57,7 +57,7 @@ namespace Ticketa.Tests.Infrastructure.Authorization
     }
 
     [Fact]
-    public async Task HandleRequirementAsync_WhenUserHasNoPermissionClaims_FailsExplicitly()
+    public async Task HandleRequirementAsyncWhenUserHasNoPermissionClaimsFailsExplicitly()
     {
       // Arrange
       var user = new ClaimsPrincipal(new ClaimsIdentity([], "TestAuth"));
@@ -73,7 +73,7 @@ namespace Ticketa.Tests.Infrastructure.Authorization
     }
 
     [Fact]
-    public async Task HandleRequirementAsync_WhenUserIsUnauthenticated_FailsExplicitly()
+    public async Task HandleRequirementAsyncWhenUserIsUnauthenticatedFailsExplicitly()
     {
       // Arrange: Anonymous principal
       var user = new ClaimsPrincipal(new ClaimsIdentity());

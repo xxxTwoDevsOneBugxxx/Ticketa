@@ -6,7 +6,7 @@ namespace Ticketa.Tests.Core.Helpers
   public class PermissionsTests
   {
     [Fact]
-    public void GetAll_DiscoversAllNestedConstants_WithoutDuplicates()
+    public void GetAllDiscoversAllNestedConstantsWithoutDuplicates()
     {
       // Act
       var allPermissions = Permissions.GetAll().ToList();
@@ -27,7 +27,7 @@ namespace Ticketa.Tests.Core.Helpers
     }
 
     [Fact]
-    public void GetAll_FormatConvention_AllPermissionsFollowModuleColonActionPattern()
+    public void GetAllFormatConventionAllPermissionsFollowModuleColonActionPattern()
     {
       // Act
       var allPermissions = Permissions.GetAll().ToList();

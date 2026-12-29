@@ -13,7 +13,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public void GeneratePng_ReturnsValidPngHeaderBytes()
+    public void GeneratePngReturnsValidPngHeaderBytes()
     {
       // Arrange
       const string payload = "https://ticketa.com/scan/TKT-20260908-1234";

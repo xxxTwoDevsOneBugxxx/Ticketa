@@ -12,11 +12,16 @@ using Xunit;
 
 namespace Ticketa.Tests.Infrastructure.Services
 {
-  public class RoleServiceTests
+  public sealed class RoleServiceTests : IDisposable
   {
     private readonly Mock<RoleManager<AppRole>> _mockRoleManager;
     private readonly ApplicationDbContext _context;
     private readonly RoleService _sut;
+
+    public void Dispose()
+    {
+      _context.Dispose();
+    }
 
     public RoleServiceTests()
     {
@@ -33,7 +38,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region GetAllAsync & GetByIdAsync Tests
 
     [Fact]
-    public async Task GetByIdAsync_WhenRoleNotFound_ReturnsNull()
+    public async Task GetByIdAsyncWhenRoleNotFoundReturnsNull()
     {
       // Arrange
       _mockRoleManager
@@ -48,7 +53,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetByIdAsync_WhenRoleExists_ReturnsRoleWithSelectedPermissions()
+    public async Task GetByIdAsyncWhenRoleExistsReturnsRoleWithSelectedPermissions()
     {
       // Arrange
       var role = new AppRole("ContentManager")
@@ -90,7 +95,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region CreateAsync Tests
 
     [Fact]
-    public async Task CreateAsync_WhenRoleNameAlreadyExists_ReturnsFailure()
+    public async Task CreateAsyncWhenRoleNameAlreadyExistsReturnsFailure()
     {
       // Arrange
       var dto = new RoleUpsertDto { Name = "Admin" };
@@ -108,7 +113,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WhenIdentityCreateFails_ReturnsIdentityErrors()
+    public async Task CreateAsyncWhenIdentityCreateFailsReturnsIdentityErrors()
     {
       // Arrange
       var dto = new RoleUpsertDto { Name = "InvalidRole" };
@@ -131,7 +136,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WhenValid_CreatesRoleAndAddsAllPermissionClaims()
+    public async Task CreateAsyncWhenValidCreatesRoleAndAddsAllPermissionClaims()
     {
       // Arrange
       var dto = new RoleUpsertDto
@@ -166,7 +171,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region UpdateAsync Tests
 
     [Fact]
-    public async Task UpdateAsync_WhenRoleNotFound_ReturnsFailure()
+    public async Task UpdateAsyncWhenRoleNotFoundReturnsFailure()
     {
       // Arrange
       var dto = new RoleUpsertDto { Id = "missing-id", Name = "NewName" };
@@ -183,7 +188,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateAsync_WhenNameCollidesWithExistingRole_ReturnsFailure()
+    public async Task UpdateAsyncWhenNameCollidesWithExistingRoleReturnsFailure()
     {
       // Arrange
       var existingRole = new AppRole("OldName") { Id = "role-1" };
@@ -206,7 +211,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateAsync_WhenValid_SynchronizesPermissionClaims()
+    public async Task UpdateAsyncWhenValidSynchronizesPermissionClaims()
     {
       // Arrange
       var role = new AppRole("Scheduler") { Id = "role-1", IsAdminRole = false };
@@ -258,7 +263,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region DeleteAsync Tests
 
     [Fact]
-    public async Task DeleteAsync_WhenRoleNotFound_ReturnsFailure()
+    public async Task DeleteAsyncWhenRoleNotFoundReturnsFailure()
     {
       // Arrange
       _mockRoleManager
@@ -274,7 +279,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task DeleteAsync_WhenUsersAreAssignedToRole_BlocksDeletion()
+    public async Task DeleteAsyncWhenUsersAreAssignedToRoleBlocksDeletion()
     {
       // Arrange: Add 2 user-role assignments in the in-memory DbContext
       var role = new AppRole("BoxOffice") { Id = "role-box-office" };
@@ -296,7 +301,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task DeleteAsync_WhenZeroUsersAssigned_DeletesRoleSuccessfully()
+    public async Task DeleteAsyncWhenZeroUsersAssignedDeletesRoleSuccessfully()
     {
       // Arrange: Role with zero assigned users
       var role = new AppRole("EmptyRole") { Id = "role-empty" };
@@ -322,7 +327,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region GetAllPermissions Tests
 
     [Fact]
-    public void GetAllPermissions_ReturnsAllDiscoveredPermissions()
+    public void GetAllPermissionsReturnsAllDiscoveredPermissions()
     {
       // Act
       var permissions = _sut.GetAllPermissions();

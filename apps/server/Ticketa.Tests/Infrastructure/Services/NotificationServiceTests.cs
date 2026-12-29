@@ -9,11 +9,16 @@ using Xunit;
 
 namespace Ticketa.Tests.Infrastructure.Services
 {
-  public class NotificationServiceTests
+  public sealed class NotificationServiceTests : IDisposable
   {
     private readonly ApplicationDbContext _context;
     private readonly TimeConversions _timeConversions;
     private readonly NotificationService _sut;
+
+    public void Dispose()
+    {
+      _context.Dispose();
+    }
 
     public NotificationServiceTests()
     {
@@ -27,11 +32,11 @@ namespace Ticketa.Tests.Infrastructure.Services
           .Build();
       _timeConversions = new TimeConversions(configuration);
 
-      _sut = new NotificationService(_context, _timeConversions);
+      _sut = new NotificationService(_context);
     }
 
     [Fact]
-    public async Task GetNotificationCenterAsync_PopulatesSoldOutCurrentlyRunningAndRecentlyCompletedBuckets()
+    public async Task GetNotificationCenterAsyncPopulatesSoldOutCurrentlyRunningAndRecentlyCompletedBuckets()
     {
       // Arrange
       var now = DateTime.UtcNow;

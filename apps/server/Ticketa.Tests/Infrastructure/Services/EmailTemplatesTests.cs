@@ -6,7 +6,7 @@ namespace Ticketa.Tests.Infrastructure.Services
   public class EmailTemplatesTests
   {
     [Fact]
-    public void VerificationCode_ContainsCodeAndHeader()
+    public void VerificationCodeContainsCodeAndHeader()
     {
       // Act
       var html = EmailTemplates.VerificationCode("849201");
@@ -18,7 +18,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public void PasswordReset_ContainsNameAndResetLink()
+    public void PasswordResetContainsNameAndResetLink()
     {
       // Act
       var html = EmailTemplates.PasswordReset("Alice", "https://ticketa.com/reset-password?token=abc");
@@ -29,7 +29,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public void ForgotPassword_ContainsUserNameAndLink()
+    public void ForgotPasswordContainsUserNameAndLink()
     {
       // Act
       var html = EmailTemplates.ForgotPassword("Bob", "https://ticketa.com/reset-password?token=xyz");
@@ -40,7 +40,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public void BookingConfirmation_RendersMovieDetailsSeatsAndCid()
+    public void BookingConfirmationRendersMovieDetailsSeatsAndCid()
     {
       // Act
       var html = EmailTemplates.BookingConfirmation(

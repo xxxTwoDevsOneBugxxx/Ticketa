@@ -52,13 +52,13 @@ namespace Ticketa.Tests.Infrastructure.Services
           .Build();
       _timeConversions = new TimeConversions(configuration);
 
-      _sut = new BookingService(_mockUow.Object, _logger, _timeConversions);
+      _sut = new BookingService(_mockUow.Object, _logger);
     }
 
     #region CreateAsync Tests
 
     [Fact]
-    public async Task CreateAsync_WhenShowtimeNotFound_ReturnsConflictWithEmptySeatsAndNeverSaves()
+    public async Task CreateAsyncWhenShowtimeNotFoundReturnsConflictWithEmptySeatsAndNeverSaves()
     {
       // Arrange
       var dto = new BookingCreateDto
@@ -84,7 +84,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WhenSeatsAlreadyBooked_ReturnsConflictWithConflictingSeatsAndNeverCreatesBooking()
+    public async Task CreateAsyncWhenSeatsAlreadyBookedReturnsConflictWithConflictingSeatsAndNeverCreatesBooking()
     {
       // Arrange
       var requestedSeats = new List<SeatDto>
@@ -126,7 +126,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WithValidSeats_CalculatesPriceMultipliersAndTotalCorrectly()
+    public async Task CreateAsyncWithValidSeatsCalculatesPriceMultipliersAndTotalCorrectly()
     {
       // Arrange: Standard Hall has Rows 1-9 as Regular (1.0x) and Rows 10-12 as VIP (1.5x)
       var showtime = new ShowtimeBuilder()
@@ -191,7 +191,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WhenBookingFillsCapacity_TransitionsShowtimeStatusToSoldOutAndUpdates()
+    public async Task CreateAsyncWhenBookingFillsCapacityTransitionsShowtimeStatusToSoldOutAndUpdates()
     {
       // Arrange: Gold Hall has 38 visible seats
       var showtime = new ShowtimeBuilder()
@@ -239,7 +239,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WhenBookingDoesNotFillCapacity_ShowtimeStatusRemainsScheduled()
+    public async Task CreateAsyncWhenBookingDoesNotFillCapacityShowtimeStatusRemainsScheduled()
     {
       // Arrange: Gold Hall has 38 visible seats
       var showtime = new ShowtimeBuilder()
@@ -284,7 +284,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CreateAsync_WhenDbUpdateExceptionOccurs_CatchesExceptionAndReturnsLateConflict()
+    public async Task CreateAsyncWhenDbUpdateExceptionOccursCatchesExceptionAndReturnsLateConflict()
     {
       // Arrange
       var requestedSeats = new List<SeatDto>
@@ -332,7 +332,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region CancelBookingsForPaymentAsync Tests
 
     [Fact]
-    public async Task CancelBookingsForPaymentAsync_WhenShowtimeNotFound_ReturnsFailureWithMessage()
+    public async Task CancelBookingsForPaymentAsyncWhenShowtimeNotFoundReturnsFailureWithMessage()
     {
       // Arrange
       _mockShowtimeRepo
@@ -354,7 +354,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CancelBookingsForPaymentAsync_WhenPaymentSeatsEmpty_ReturnsFailureWithMessage()
+    public async Task CancelBookingsForPaymentAsyncWhenPaymentSeatsEmptyReturnsFailureWithMessage()
     {
       // Arrange
       var showtime = new ShowtimeBuilder().WithId(DefaultShowtimeId).Build();
@@ -372,7 +372,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CancelBookingsForPaymentAsync_WhenNoMatchingBookedSeatsFound_ReturnsFailureWithMessage()
+    public async Task CancelBookingsForPaymentAsyncWhenNoMatchingBookedSeatsFoundReturnsFailureWithMessage()
     {
       // Arrange
       var showtime = new ShowtimeBuilder().WithId(DefaultShowtimeId).Build();
@@ -399,7 +399,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CancelBookingsForPaymentAsync_WhenPartialSeatsCancelled_DeletesMatchedSeatsAndPreservesBookingStatus()
+    public async Task CancelBookingsForPaymentAsyncWhenPartialSeatsCancelledDeletesMatchedSeatsAndPreservesBookingStatus()
     {
       // Arrange: Booking 100 has 2 seats: (R1, S1) and (R1, S2). We cancel only (R1, S1).
       var showtime = new ShowtimeBuilder()
@@ -448,7 +448,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CancelBookingsForPaymentAsync_WhenAllSeatsForBookingCancelled_UpdatesBookingStatusToCancelled()
+    public async Task CancelBookingsForPaymentAsyncWhenAllSeatsForBookingCancelledUpdatesBookingStatusToCancelled()
     {
       // Arrange: Booking 100 has only 1 seat (R1, S1). We cancel (R1, S1).
       var showtime = new ShowtimeBuilder()
@@ -493,7 +493,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CancelBookingsForPaymentAsync_WhenSoldOutShowtimeHasCapacityFreed_RevertsStatusToScheduled()
+    public async Task CancelBookingsForPaymentAsyncWhenSoldOutShowtimeHasCapacityFreedRevertsStatusToScheduled()
     {
       // Arrange: Gold Hall has 38 visible seats, currently SoldOut
       var showtime = new ShowtimeBuilder()
@@ -537,7 +537,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task CancelBookingsForPaymentAsync_WhenSoldOutShowtimeStillAtOrAboveCapacity_StatusRemainsSoldOut()
+    public async Task CancelBookingsForPaymentAsyncWhenSoldOutShowtimeStillAtOrAboveCapacityStatusRemainsSoldOut()
     {
       // Arrange: Gold Hall (38 seats), still at 38 seats remaining
       var showtime = new ShowtimeBuilder()

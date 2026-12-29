@@ -22,7 +22,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetPopularMoviesAsync_WhenApiReturnsMovies_ReturnsMovieList()
+    public async Task GetPopularMoviesAsyncWhenApiReturnsMoviesReturnsMovieList()
     {
       // Arrange
       var json = """
@@ -48,7 +48,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetMovieByIdAsync_WhenApiReturnsMovie_ReturnsMovieDetail()
+    public async Task GetMovieByIdAsyncWhenApiReturnsMovieReturnsMovieDetail()
     {
       // Arrange
       var json = """
@@ -74,7 +74,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetTrailerKeyAsync_WhenOfficialYouTubeTrailerExists_ReturnsTrailerKey()
+    public async Task GetTrailerKeyAsyncWhenOfficialYouTubeTrailerExistsReturnsTrailerKey()
     {
       // Arrange
       var json = """
@@ -99,7 +99,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task SearchMoviesAsync_WhenArabicQuery_SearchesWithArabicLanguageHeader()
+    public async Task SearchMoviesAsyncWhenArabicQuerySearchesWithArabicLanguageHeader()
     {
       // Arrange
       var json = """
@@ -124,7 +124,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetCreditsAsync_WhenApiReturnsCast_ReturnsCredits()
+    public async Task GetCreditsAsyncWhenApiReturnsCastReturnsCredits()
     {
       // Arrange
       var json = """
@@ -150,7 +150,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ErrorHandling_WhenApiReturns500_LogsAndReturnsSafeDefault()
+    public async Task ErrorHandlingWhenApiReturns500LogsAndReturnsSafeDefault()
     {
       // Arrange
       var handler = new FakeHttpMessageHandler("Internal Server Error", HttpStatusCode.InternalServerError);

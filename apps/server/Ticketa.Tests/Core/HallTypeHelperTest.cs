@@ -10,7 +10,7 @@ namespace Ticketa.Tests.Core
     [InlineData(SeatCategory.Regular, 1.0)]
     [InlineData(SeatCategory.Premium, 1.5)]
     [InlineData(SeatCategory.VIP, 1.5)]
-    public void GetPriceMultiplier_ReturnsCorrectMultiplier(SeatCategory category, decimal expectedMultiplier)
+    public void GetPriceMultiplierReturnsCorrectMultiplier(SeatCategory category, decimal expectedMultiplier)
     {
       // Act
       var result = HallTypeHelper.GetPriceMultiplier(category);

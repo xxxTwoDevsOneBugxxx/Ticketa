@@ -78,7 +78,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region RegisterAsync Tests
 
     [Fact]
-    public async Task RegisterAsync_WhenNewUser_CreatesUserGeneratesOtpAndSendsEmail()
+    public async Task RegisterAsyncWhenNewUserCreatesUserGeneratesOtpAndSendsEmail()
     {
       // Arrange
       var dto = new RegisterDto
@@ -120,7 +120,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task RegisterAsync_WhenExistingUserAlreadyConfirmed_ReturnsFailureAndNeverSendsOtp()
+    public async Task RegisterAsyncWhenExistingUserAlreadyConfirmedReturnsFailureAndNeverSendsOtp()
     {
       // Arrange
       var dto = new RegisterDto { Email = DefaultEmail, Password = DefaultPassword };
@@ -142,7 +142,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task RegisterAsync_WhenExistingUserUnconfirmed_ResendsOtpAndReturnsSuccess()
+    public async Task RegisterAsyncWhenExistingUserUnconfirmedResendsOtpAndReturnsSuccess()
     {
       // Arrange (Anti-enumeration / Resend on unconfirmed account)
       var dto = new RegisterDto { Email = DefaultEmail, Password = DefaultPassword };
@@ -167,7 +167,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task RegisterAsync_WhenUserManagerCreateFails_ReturnsFailureWithIdentityErrors()
+    public async Task RegisterAsyncWhenUserManagerCreateFailsReturnsFailureWithIdentityErrors()
     {
       // Arrange
       var dto = new RegisterDto { Email = DefaultEmail, Password = "weak" };
@@ -195,7 +195,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region ConfirmEmailAsync Tests
 
     [Fact]
-    public async Task ConfirmEmailAsync_WhenUserNotFound_ReturnsFailure()
+    public async Task ConfirmEmailAsyncWhenUserNotFoundReturnsFailure()
     {
       // Arrange
       var dto = new ConfirmEmailDto { Email = DefaultEmail, Code = "123456" };
@@ -212,7 +212,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ConfirmEmailAsync_WhenCodeMismatch_ReturnsFailureAndLeavesEmailUnconfirmed()
+    public async Task ConfirmEmailAsyncWhenCodeMismatchReturnsFailureAndLeavesEmailUnconfirmed()
     {
       // Arrange
       var user = new AppUserBuilder()
@@ -237,7 +237,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ConfirmEmailAsync_WhenCodeExpired_ReturnsFailure()
+    public async Task ConfirmEmailAsyncWhenCodeExpiredReturnsFailure()
     {
       // Arrange
       var user = new AppUserBuilder()
@@ -262,7 +262,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ConfirmEmailAsync_WhenCodeValid_ActivatesAccountAndIssuesTokens()
+    public async Task ConfirmEmailAsyncWhenCodeValidActivatesAccountAndIssuesTokens()
     {
       // Arrange
       var user = new AppUserBuilder()
@@ -299,7 +299,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region LoginAsync Tests
 
     [Fact]
-    public async Task LoginAsync_WhenUserNotFoundOrPasswordInvalid_ReturnsFailure()
+    public async Task LoginAsyncWhenUserNotFoundOrPasswordInvalidReturnsFailure()
     {
       // Arrange
       var dto = new LoginDto { Email = DefaultEmail, Password = "WrongPassword" };
@@ -316,7 +316,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task LoginAsync_WhenEmailNotConfirmed_ReturnsEmailNotConfirmedFailure()
+    public async Task LoginAsyncWhenEmailNotConfirmedReturnsEmailNotConfirmedFailure()
     {
       // Arrange
       var dto = new LoginDto { Email = DefaultEmail, Password = DefaultPassword };
@@ -339,7 +339,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task LoginAsync_WhenCredentialsValidAndConfirmed_ReturnsSuccessWithTokens()
+    public async Task LoginAsyncWhenCredentialsValidAndConfirmedReturnsSuccessWithTokens()
     {
       // Arrange
       var dto = new LoginDto { Email = DefaultEmail, Password = DefaultPassword };
@@ -372,7 +372,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region RefreshTokenAsync & LogoutAsync Tests
 
     [Fact]
-    public async Task RefreshTokenAsync_WhenRefreshTokenNotFound_ReturnsFailure()
+    public async Task RefreshTokenAsyncWhenRefreshTokenNotFoundReturnsFailure()
     {
       // Arrange: User store is empty
       // Act
@@ -384,7 +384,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task RefreshTokenAsync_WhenRefreshTokenExpired_ReturnsFailure()
+    public async Task RefreshTokenAsyncWhenRefreshTokenExpiredReturnsFailure()
     {
       // Arrange
       var expiredUser = new AppUserBuilder()
@@ -402,7 +402,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task RefreshTokenAsync_WhenRefreshTokenValid_RotatesRefreshTokenAndReturnsSuccess()
+    public async Task RefreshTokenAsyncWhenRefreshTokenValidRotatesRefreshTokenAndReturnsSuccess()
     {
       // Arrange
       var user = new AppUserBuilder()
@@ -424,7 +424,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task LogoutAsync_WhenRefreshTokenValid_ClearsRefreshTokenAndExpiry()
+    public async Task LogoutAsyncWhenRefreshTokenValidClearsRefreshTokenAndExpiry()
     {
       // Arrange
       var user = new AppUserBuilder()
@@ -443,7 +443,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task LogoutAsync_WhenRefreshTokenNullOrWhitespace_ReturnsSilently()
+    public async Task LogoutAsyncWhenRefreshTokenNullOrWhitespaceReturnsSilently()
     {
       // Act
       await _sut.LogoutAsync(null);
@@ -459,7 +459,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region Google Auth Tests
 
     [Fact]
-    public async Task GoogleAuthAsync_WhenTokenInvalid_ReturnsFailure()
+    public async Task GoogleAuthAsyncWhenTokenInvalidReturnsFailure()
     {
       // Act: Passing an invalid raw string token will cause Google validation to throw
       var result = await _sut.GoogleAuthAsync("invalid-google-token-xyz");
@@ -470,7 +470,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GoogleMobileAuthAsync_WhenTokenInvalid_ReturnsFailure()
+    public async Task GoogleMobileAuthAsyncWhenTokenInvalidReturnsFailure()
     {
       // Act
       var result = await _sut.GoogleMobileAuthAsync("invalid-mobile-token-xyz");
@@ -484,7 +484,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region ResendEmailConfirmationAsync Tests
 
     [Fact]
-    public async Task ResendEmailConfirmationAsync_WhenUserExistsAndUnconfirmed_SendsNewOtp()
+    public async Task ResendEmailConfirmationAsyncWhenUserExistsAndUnconfirmedSendsNewOtp()
     {
       // Arrange
       var user = new AppUserBuilder().WithEmail(DefaultEmail).WithEmailConfirmed(false).Build();
@@ -503,7 +503,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ResendEmailConfirmationAsync_WhenUserNotFoundOrAlreadyConfirmed_ReturnsSilently()
+    public async Task ResendEmailConfirmationAsyncWhenUserNotFoundOrAlreadyConfirmedReturnsSilently()
     {
       // Arrange: Confirmed user
       var confirmedUser = new AppUserBuilder().WithEmail(DefaultEmail).WithEmailConfirmed(true).Build();
@@ -524,7 +524,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region ForgetPasswordAsync & ResetPasswordAsync Tests
 
     [Fact]
-    public async Task ForgetPasswordAsync_WhenUserExistsAndConfirmed_GeneratesResetLinkAndSendsEmail()
+    public async Task ForgetPasswordAsyncWhenUserExistsAndConfirmedGeneratesResetLinkAndSendsEmail()
     {
       // Arrange
       var user = new AppUserBuilder().WithEmail(DefaultEmail).WithEmailConfirmed(true).Build();
@@ -547,7 +547,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ForgetPasswordAsync_WhenUserNotFoundOrUnconfirmed_ReturnsSilently()
+    public async Task ForgetPasswordAsyncWhenUserNotFoundOrUnconfirmedReturnsSilently()
     {
       // Arrange: Unconfirmed user
       var unconfirmedUser = new AppUserBuilder().WithEmail(DefaultEmail).WithEmailConfirmed(false).Build();
@@ -564,7 +564,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ResetPasswordAsync_WhenUserNotFound_ReturnsFailure()
+    public async Task ResetPasswordAsyncWhenUserNotFoundReturnsFailure()
     {
       // Arrange
       var dto = new ResetPasswordDto { Email = "unknown@example.com", Token = "token", NewPassword = "NewPassword123!" };
@@ -581,7 +581,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ResetPasswordAsync_WhenTokenValid_ResetsPasswordAndReturnsSuccess()
+    public async Task ResetPasswordAsyncWhenTokenValidResetsPasswordAndReturnsSuccess()
     {
       // Arrange
       var rawToken = "valid-token-123";
@@ -612,7 +612,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ResetPasswordAsync_WhenIdentityResetFails_ReturnsFailureWithDescription()
+    public async Task ResetPasswordAsyncWhenIdentityResetFailsReturnsFailureWithDescription()
     {
       // Arrange
       var rawToken = "invalid-token";

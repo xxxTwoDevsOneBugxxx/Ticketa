@@ -12,12 +12,17 @@ using Xunit;
 
 namespace Ticketa.Tests.Infrastructure.Services
 {
-  public class DashboardServiceTests
+  public sealed class DashboardServiceTests : IDisposable
   {
     private readonly ApplicationDbContext _context;
     private readonly Mock<IMoviesService> _mockMoviesService;
     private readonly TimeConversions _timeConversions;
     private readonly DashboardService _sut;
+
+    public void Dispose()
+    {
+      _context.Dispose();
+    }
 
     public DashboardServiceTests()
     {
@@ -37,7 +42,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetDashboardSummaryAsync_CalculatesRevenueBookingsOccupancyAndTopMoviesCorrectly()
+    public async Task GetDashboardSummaryAsyncCalculatesRevenueBookingsOccupancyAndTopMoviesCorrectly()
     {
       // Arrange: Seed database with test data
       var movie = new Movie { Id = 1, Title = "Avatar" };

@@ -41,7 +41,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void DeduplicationConstructor_FiltersByUserIdShowtimeIdSeatHashAndPendingStatus()
+    public void DeduplicationConstructorFiltersByUserIdShowtimeIdSeatHashAndPendingStatus()
     {
       // Arrange
       var spec = new PaymentSpecification("user-1", 10, "1:1,1:2");
@@ -56,7 +56,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void FilterConstructor_WithShowtimeIdAndUserId_FiltersCorrectly()
+    public void FilterConstructorWithShowtimeIdAndUserIdFiltersCorrectly()
     {
       // Arrange
       var spec = new PaymentSpecification(showtimeId: 20, userId: "user-2", status: null, includeUser: false, includeShowtime: false, skip: 0, take: 10);
@@ -70,7 +70,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void FilterConstructor_WithStatus_FiltersCorrectly()
+    public void FilterConstructorWithStatusFiltersCorrectly()
     {
       // Arrange
       var spec = new PaymentSpecification(showtimeId: null, userId: null, status: PaymentStatus.Completed, includeUser: false, includeShowtime: false, skip: 0, take: 10);
@@ -84,7 +84,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void FilterConstructor_WithIncludes_AddsExpectedIncludeStrings()
+    public void FilterConstructorWithIncludesAddsExpectedIncludeStrings()
     {
       // Arrange
       var spec = new PaymentSpecification(showtimeId: null, userId: null, status: null, includeUser: true, includeShowtime: true, skip: 5, take: 20);

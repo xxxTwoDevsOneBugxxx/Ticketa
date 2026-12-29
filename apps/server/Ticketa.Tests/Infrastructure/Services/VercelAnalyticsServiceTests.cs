@@ -14,7 +14,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     private readonly ILogger<VercelAnalyticsService> _logger = Mock.Of<ILogger<VercelAnalyticsService>>();
 
     [Fact]
-    public void Constructor_WhenTokenOrProjectIdMissing_ThrowsInvalidOperationException()
+    public void ConstructorWhenTokenOrProjectIdMissingThrowsInvalidOperationException()
     {
       var options = Options.Create(new VercelAnalyticsOptions { Token = null!, ProjectId = null! });
       var httpClient = new HttpClient(new FakeHttpMessageHandler(""));
@@ -23,7 +23,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetSummaryAsync_WhenApiReturnsData_ParsesSummaryAndAggregates()
+    public async Task GetSummaryAsyncWhenApiReturnsDataParsesSummaryAndAggregates()
     {
       // Arrange
       var options = Options.Create(new VercelAnalyticsOptions

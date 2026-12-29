@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Ticketa.Tests.Infrastructure.BackgroundServices
 {
-  public class ShowtimeCompletionServiceTests
+  public sealed class ShowtimeCompletionServiceTests : IDisposable
   {
     private readonly Mock<IServiceScopeFactory> _mockScopeFactory;
     private readonly Mock<IServiceScope> _mockScope;
@@ -20,6 +20,11 @@ namespace Ticketa.Tests.Infrastructure.BackgroundServices
     private readonly Mock<IShowtimeRepository> _mockShowtimeRepo;
     private readonly ILogger<ShowtimeCompletionService> _logger;
     private readonly ShowtimeCompletionService _sut;
+
+    public void Dispose()
+    {
+      _sut.Dispose();
+    }
 
     public ShowtimeCompletionServiceTests()
     {
@@ -49,7 +54,7 @@ namespace Ticketa.Tests.Infrastructure.BackgroundServices
     }
 
     [Fact]
-    public async Task WorkerCycle_WhenShowtimesNeedClosing_UpdatesStatusToCompletedAndSaves()
+    public async Task WorkerCycleWhenShowtimesNeedClosingUpdatesStatusToCompletedAndSaves()
     {
       // Arrange
       var startingShowtime = new Showtime
@@ -86,7 +91,7 @@ namespace Ticketa.Tests.Infrastructure.BackgroundServices
     }
 
     [Fact]
-    public async Task WorkerCycle_WhenExpiredShowtimesExist_SetsIsArchivedAndArchivedAtAndSaves()
+    public async Task WorkerCycleWhenExpiredShowtimesExistSetsIsArchivedAndArchivedAtAndSaves()
     {
       // Arrange
       var expiredShowtime = new Showtime
@@ -125,7 +130,7 @@ namespace Ticketa.Tests.Infrastructure.BackgroundServices
     }
 
     [Fact]
-    public async Task WorkerCycle_WhenNoShowtimesMatch_DoesNotCallSave()
+    public async Task WorkerCycleWhenNoShowtimesMatchDoesNotCallSave()
     {
       // Arrange
       _mockShowtimeRepo

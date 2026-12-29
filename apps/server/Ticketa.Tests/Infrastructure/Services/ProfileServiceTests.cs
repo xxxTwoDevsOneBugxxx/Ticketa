@@ -42,13 +42,13 @@ namespace Ticketa.Tests.Infrastructure.Services
           .Build();
       _timeConversions = new TimeConversions(configuration);
 
-      _sut = new ProfileService(_mockUserManager.Object, _mockUow.Object, _timeConversions);
+      _sut = new ProfileService(_mockUserManager.Object, _mockUow.Object);
     }
 
     #region GetProfileAsync & UpdateProfileAsync Tests
 
     [Fact]
-    public async Task GetProfileAsync_WhenUserNotFound_ReturnsNull()
+    public async Task GetProfileAsyncWhenUserNotFoundReturnsNull()
     {
       // Arrange
       _mockUserManager
@@ -63,7 +63,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetProfileAsync_WhenUserExists_ReturnsMappedProfileDto()
+    public async Task GetProfileAsyncWhenUserExistsReturnsMappedProfileDto()
     {
       // Arrange
       var user = new AppUserBuilder()
@@ -90,7 +90,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateProfileAsync_WhenUserNotFound_ReturnsFailure()
+    public async Task UpdateProfileAsyncWhenUserNotFoundReturnsFailure()
     {
       // Arrange
       var dto = new ProfileUpdateDto
@@ -115,7 +115,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateProfileAsync_WhenValid_UpdatesFieldsAndReturnsSuccess()
+    public async Task UpdateProfileAsyncWhenValidUpdatesFieldsAndReturnsSuccess()
     {
       // Arrange
       var user = new AppUserBuilder()
@@ -152,7 +152,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task UpdateProfileAsync_WhenIdentityFails_ReturnsFailureWithErrors()
+    public async Task UpdateProfileAsyncWhenIdentityFailsReturnsFailureWithErrors()
     {
       // Arrange
       var user = new AppUserBuilder().WithId(DefaultUserId).Build();
@@ -180,7 +180,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region ChangePasswordAsync Tests
 
     [Fact]
-    public async Task ChangePasswordAsync_WhenUserNotFound_ReturnsFailure()
+    public async Task ChangePasswordAsyncWhenUserNotFoundReturnsFailure()
     {
       // Arrange
       _mockUserManager
@@ -198,7 +198,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ChangePasswordAsync_WhenIdentityFails_ReturnsFailureWithErrors()
+    public async Task ChangePasswordAsyncWhenIdentityFailsReturnsFailureWithErrors()
     {
       // Arrange (e.g. wrong current password)
       var user = new AppUserBuilder().WithId(DefaultUserId).Build();
@@ -222,7 +222,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task ChangePasswordAsync_WhenValid_SucceedsAndPreservesActiveRefreshTokens()
+    public async Task ChangePasswordAsyncWhenValidSucceedsAndPreservesActiveRefreshTokens()
     {
       // Arrange: Security invariant: changing password does NOT kill active sessions
       const string activeRefreshToken = "active-session-refresh-token";
@@ -264,7 +264,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     #region GetBookingHistoryAsync Tests
 
     [Fact]
-    public async Task GetBookingHistoryAsync_WhenPageSizeExceedsLimit_ClampsPageSizeTo25()
+    public async Task GetBookingHistoryAsyncWhenPageSizeExceedsLimitClampsPageSizeTo25()
     {
       // Arrange: Caller requests 100 items per page
       _mockBookingRepo
@@ -283,7 +283,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetBookingHistoryAsync_WhenHasMorePages_ReturnsHasMoreTrue()
+    public async Task GetBookingHistoryAsyncWhenHasMorePagesReturnsHasMoreTrue()
     {
       // Arrange: Total 30 items, page 1 with page size 10 (1 * 10 < 30 -> HasMore: true)
       _mockBookingRepo
@@ -305,7 +305,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetBookingHistoryAsync_WhenOnLastPage_ReturnsHasMoreFalse()
+    public async Task GetBookingHistoryAsyncWhenOnLastPageReturnsHasMoreFalse()
     {
       // Arrange: Total 30 items, page 3 with page size 10 (3 * 10 = 30 -> HasMore: false)
       _mockBookingRepo
@@ -324,7 +324,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetBookingHistoryAsync_WhenPastLastPage_ReturnsEmptyItemsAndHasMoreFalse()
+    public async Task GetBookingHistoryAsyncWhenPastLastPageReturnsEmptyItemsAndHasMoreFalse()
     {
       // Arrange: Total 30 items, page 4 with page size 10 (4 * 10 > 30 -> HasMore: false)
       _mockBookingRepo
@@ -344,7 +344,7 @@ namespace Ticketa.Tests.Infrastructure.Services
     }
 
     [Fact]
-    public async Task GetBookingHistoryAsync_ProjectsBookingFieldsAndSeatCountCorrectly()
+    public async Task GetBookingHistoryAsyncProjectsBookingFieldsAndSeatCountCorrectly()
     {
       // Arrange
       var movie = new Movie { Title = "Inception", PosterPath = "/poster.jpg" };

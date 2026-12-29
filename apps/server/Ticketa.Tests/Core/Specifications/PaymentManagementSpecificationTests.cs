@@ -63,7 +63,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void Constructor_Includes_AddsExpectedNavigationProperties()
+    public void ConstructorIncludesAddsExpectedNavigationProperties()
     {
       // Act
       var spec = new PaymentManagementSpecification();
@@ -74,7 +74,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void Constructor_WithId_FiltersBySpecificId()
+    public void ConstructorWithIdFiltersBySpecificId()
     {
       // Arrange
       var spec = new PaymentManagementSpecification(2);
@@ -94,7 +94,7 @@ namespace Ticketa.Tests.Core.Specifications
     [InlineData("Inception", 1)]
     [InlineData("TKT-REF-100", 1)]
     [InlineData("NonExistent", 0)]
-    public void ApplySearch_FiltersMatchingRecords(string searchTerm, int expectedCount)
+    public void ApplySearchFiltersMatchingRecords(string searchTerm, int expectedCount)
     {
       // Arrange
       var spec = new PaymentManagementSpecification(searchTerm);
@@ -112,7 +112,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void ApplySearch_WhenSearchNullOrWhitespace_DoesNotFilter()
+    public void ApplySearchWhenSearchNullOrWhitespaceDoesNotFilter()
     {
       // Arrange
       var specNull = new PaymentManagementSpecification(null);
@@ -137,7 +137,7 @@ namespace Ticketa.Tests.Core.Specifications
     [InlineData(5, "asc", "Alice", "Charlie")] // Jan 1 -> Jan 3
     [InlineData(5, "desc", "Charlie", "Alice")]// Jan 3 -> Jan 1
     [InlineData(99, "desc", "Charlie", "Alice")]// Default fallback: CreatedAt desc
-    public void ApplyOrdering_OrdersCorrectlyByColumnAndDirection(int column, string direction, string expectedFirstUser, string expectedLastUser)
+    public void ApplyOrderingOrdersCorrectlyByColumnAndDirection(int column, string direction, string expectedFirstUser, string expectedLastUser)
     {
       // Arrange
       var spec = new PaymentManagementSpecification(null, column, direction, 0, 10);
@@ -160,7 +160,7 @@ namespace Ticketa.Tests.Core.Specifications
     }
 
     [Fact]
-    public void ApplyPaging_SetsSkipTakeAndIsPagingEnabled()
+    public void ApplyPagingSetsSkipTakeAndIsPagingEnabled()
     {
       // Arrange
       var spec = new PaymentManagementSpecification(null, 0, "asc", skip: 1, take: 2);

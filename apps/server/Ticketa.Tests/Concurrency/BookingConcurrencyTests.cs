@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,7 +20,7 @@ using Xunit.Abstractions;
 namespace Ticketa.Tests.Concurrency
 {
     [CollectionDefinition("MsSqlCollection")]
-    public class MsSqlCollection : ICollectionFixture<MsSqlDatabaseFixture>
+    public class MsSqlDatabaseFixtureDefinition : ICollectionFixture<MsSqlDatabaseFixture>
     {
     }
 
@@ -42,7 +43,7 @@ namespace Ticketa.Tests.Concurrency
         }
 
         [Fact]
-        public async Task Concurrency_50UsersBookingSameSingleSeat_ResultsIn1WinnerAnd49Conflicts()
+        public async Task Concurrency50UsersBookingSameSingleSeatResultsIn1WinnerAnd49Conflicts()
         {
             // 1. Arrange: Setup Service Provider and Seed Database
             const int concurrentUsersCount = 50;
@@ -69,7 +70,7 @@ namespace Ticketa.Tests.Concurrency
                 var movie = new Movie
                 {
                     Title = $"Concurrency-Movie-{Guid.NewGuid():N}",
-                    TmdbId = Random.Shared.Next(10000, 99999),
+                    TmdbId = RandomNumberGenerator.GetInt32(10000, 99999),
                     Status = MovieStatus.Active,
                     RuntimeMinutes = 120
                 };
@@ -214,7 +215,7 @@ namespace Ticketa.Tests.Concurrency
             }
         }
 
-        private static IServiceProvider BuildServiceProvider(string connectionString)
+        private static ServiceProvider BuildServiceProvider(string connectionString)
         {
             var services = new ServiceCollection();
 
