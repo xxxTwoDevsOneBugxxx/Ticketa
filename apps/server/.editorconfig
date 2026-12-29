@@ -1,0 +1,4 @@
+[*.cs]
+dotnet_diagnostic.CA2012.severity = warning
+dotnet_diagnostic.CA2016.severity = warning
+dotnet_diagnostic.CA5394.severity = warning
