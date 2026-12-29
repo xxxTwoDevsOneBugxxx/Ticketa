@@ -12,12 +12,12 @@ public class HallRepository : GenericRepository<Hall>, IHallRepository
 
   public void Update(Hall hall)
   {
-    var existingHall = _context.Halls.Find(hall.Id)
+    var existingHall = Context.Halls.Find(hall.Id)
         ?? throw new KeyNotFoundException($"Hall with ID {hall.Id} not found");
 
     // Only Name is editable — HallType is immutable after creation
     existingHall.Name = hall.Name;
 
-    _context.Halls.Update(existingHall);
+    Context.Halls.Update(existingHall);
   }
 }

@@ -10,14 +10,14 @@ namespace Ticketa.Infrastructure.Repositories
   {
 
     public async Task<List<int>> ExistingTmdbIdsAsync(IEnumerable<int> tmdbIds)
-      => await _context.Movies
+      => await Context.Movies
           .Where(m => tmdbIds.Contains(m.TmdbId))
           .Select(m => m.TmdbId)
           .ToListAsync();
 
     public async Task<List<TopBookedMovieDto>> GetTopBookedMoviesAsync(int count, CancellationToken ct = default)
     {
-      var topMovies = await _context.BookedSeats
+      var topMovies = await Context.BookedSeats
            .AsNoTracking()
            .Where(bs => !bs.Showtime.Movie.IsArchived)
            .GroupBy(bs => new
@@ -49,7 +49,7 @@ namespace Ticketa.Infrastructure.Repositories
       // Second query — genres for just these 6 movies, not all movies
       var movieIds = topMovies.Select(m => m.Id).ToList();
 
-      var genresByMovie = await _context.Movies
+      var genresByMovie = await Context.Movies
           .AsNoTracking()
           .Where(m => movieIds.Contains(m.Id))
           .Select(m => new { m.Id, GenreNames = m.Genres.Select(g => g.Name).ToList() })
@@ -64,7 +64,7 @@ namespace Ticketa.Infrastructure.Repositories
 
     public async Task UpdateAsync(Movie movie)
     {
-      _context.Movies.Update(movie);
+      Context.Movies.Update(movie);
     }
   }
 }

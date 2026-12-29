@@ -37,6 +37,7 @@ namespace Ticketa.Infrastructure.Repositories
     public void Dispose()
     {
       _context.Dispose();
+      GC.SuppressFinalize(this);
     }
   }
 }

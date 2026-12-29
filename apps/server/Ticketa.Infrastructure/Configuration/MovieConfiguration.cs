@@ -4,7 +4,7 @@ using Ticketa.Core.Entities;
 
 namespace Ticketa.Infrastructure.Configuration
 {
-  internal class MovieConfiguration : IEntityTypeConfiguration<Movie>
+  internal sealed class MovieConfiguration : IEntityTypeConfiguration<Movie>
   {
     public void Configure(EntityTypeBuilder<Movie> builder)
     {

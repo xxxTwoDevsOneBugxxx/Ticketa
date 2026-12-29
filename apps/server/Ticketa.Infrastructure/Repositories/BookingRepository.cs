@@ -11,10 +11,10 @@ namespace Ticketa.Infrastructure.Repositories
     public async Task<Booking?> GetBookingByRefrenceAsync(string reference, CancellationToken ct = default)
     {
       var spec = new BookingByRefrenceSpecification(reference);
-      return await GetEntityWithSpecAsync(spec);
+      return await GetEntityWithSpecAsync(spec, ct);
     }
 
     public async Task<bool> AnyForShowtimeAsync(int showtimeId)
-      => await _context.Bookings.AnyAsync(b => b.ShowtimeId == showtimeId);
+      => await Context.Bookings.AnyAsync(b => b.ShowtimeId == showtimeId);
   }
 }

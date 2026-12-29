@@ -10,10 +10,10 @@ namespace Ticketa.Infrastructure.Repositories
 
     public GenreRepository(ApplicationDbContext context) : base(context) { }
 
-    public Task AddRangeAsync(IEnumerable<Genre> genres) => _context.AddRangeAsync(genres);
+    public Task AddRangeAsync(IEnumerable<Genre> genres) => Context.AddRangeAsync(genres);
 
     public Task<List<Genre>> GetByTmdbIdsAsync(IEnumerable<int> ids)
-      => _context.Genres
+      => Context.Genres
                  .Where(g => ids.Contains(g.TmdbId))
                  .ToListAsync();
   }

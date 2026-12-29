@@ -11,11 +11,11 @@ namespace Ticketa.Infrastructure.Repositories
 
     public ShowtimeRepository(ApplicationDbContext context) : base(context) { }
 
-    public Task<bool> HasConflictAsync(int hallId, DateTime startTime, DateTime endTime, int? excludeId = null)
-      => _context.Showtimes
+    public Task<bool> HasConflictAsync(int hallId, DateTime startTime, DateTime endTime, int? excludeShowtimeId = null)
+      => Context.Showtimes
          .Where(s => s.HallId == hallId
                       && s.Status != ShowtimeStatus.Completed
-                      && (excludeId == null || s.Id != excludeId)
+                      && (excludeShowtimeId == null || s.Id != excludeShowtimeId)
                       && s.StartTime < endTime
                       && s.EndTime > startTime
          )
@@ -23,7 +23,7 @@ namespace Ticketa.Infrastructure.Repositories
 
     public Task UpdateAsync(Showtime showtime)
     {
-      _context.Showtimes.Update(showtime);
+      Context.Showtimes.Update(showtime);
       return Task.CompletedTask;
     }
 

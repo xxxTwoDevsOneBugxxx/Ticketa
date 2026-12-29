@@ -3,9 +3,9 @@ using Ticketa.Core.Specifications;
 
 namespace Ticketa.Infrastructure.Specification
 {
-  public static class SpecificationEvaluator<T> where T : class
+  public static class SpecificationEvaluator
   {
-    public static IQueryable<T> GetQuery(IQueryable<T> query, BaseSpecification<T> spec)
+    public static IQueryable<T> GetQuery<T>(IQueryable<T> query, BaseSpecification<T> spec) where T : class
     {
       if (spec.AsNoTracking)
         query = query.AsNoTracking();

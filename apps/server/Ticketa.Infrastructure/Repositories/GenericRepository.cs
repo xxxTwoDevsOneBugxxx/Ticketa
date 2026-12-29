@@ -10,13 +10,13 @@ namespace Ticketa.Infrastructure.Repositories
 
   public class GenericRepository<T> : IGenericRepository<T> where T : class
   {
-    protected readonly ApplicationDbContext _context;
+    protected ApplicationDbContext Context { get; }
     private readonly DbSet<T> _dbSet;
 
     public GenericRepository(ApplicationDbContext context)
     {
-      _context = context;
-      _dbSet = _context.Set<T>();
+      Context = context;
+      _dbSet = Context.Set<T>();
     }
 
     public async Task<IEnumerable<T>> GetAllAsync()
@@ -34,12 +34,12 @@ namespace Ticketa.Infrastructure.Repositories
     }
 
     public async Task<IReadOnlyList<T>> GetAllWithSpecAsync(BaseSpecification<T> spec, CancellationToken ct = default) =>
-      await SpecificationEvaluator<T>
+      await SpecificationEvaluator
               .GetQuery(_dbSet, spec)
               .ToListAsync(ct);
 
     public async Task<T?> GetEntityWithSpecAsync(BaseSpecification<T> spec, CancellationToken ct = default) =>
-      await SpecificationEvaluator<T>
+      await SpecificationEvaluator
               .GetQuery(_dbSet, spec)
               .FirstOrDefaultAsync(ct);
 
@@ -47,7 +47,7 @@ namespace Ticketa.Infrastructure.Repositories
     public async Task CreateRangeAsync(IEnumerable<T> entities) => await _dbSet.AddRangeAsync(entities);
 
     public async Task<int> CountAsync(BaseSpecification<T> spec) =>
-      await SpecificationEvaluator<T>
+      await SpecificationEvaluator
           .GetQuery(_dbSet, spec)
           .CountAsync();
 
