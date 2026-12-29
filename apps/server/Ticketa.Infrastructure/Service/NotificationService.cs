@@ -8,8 +8,7 @@ using Ticketa.Infrastructure.Data;
 namespace Ticketa.Infrastructure.Service
 {
     public class NotificationService(
-        ApplicationDbContext context,
-        TimeConversions timeConversions) : INotificationService
+        ApplicationDbContext context) : INotificationService
     {
         public async Task<NotificationCenterDto> GetNotificationCenterAsync(CancellationToken ct = default)
         {
@@ -34,9 +33,9 @@ namespace Ticketa.Infrastructure.Service
                     ShowtimeId = s.Id,
                     MovieTitle = s.Movie.Title,
                     HallName = s.Hall.Name,
-                    StartTime = timeConversions.EnsureUtcKind(s.StartTime),
-                    EndTime = timeConversions.EnsureUtcKind(s.EndTime),
-                    ArchivedAt = s.ArchivedAt.HasValue ? timeConversions.EnsureUtcKind(s.ArchivedAt.Value) : null
+                    StartTime = TimeConversions.EnsureUtcKind(s.StartTime),
+                    EndTime = TimeConversions.EnsureUtcKind(s.EndTime),
+                    ArchivedAt = s.ArchivedAt.HasValue ? TimeConversions.EnsureUtcKind(s.ArchivedAt.Value) : null
                 };
 
                 if (s.Status == ShowtimeStatus.SoldOut && !s.IsArchived)

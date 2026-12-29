@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -10,7 +11,7 @@ using Ticketa.Core.Settings;
 
 namespace Ticketa.Infrastructure.ExternalService
 {
-  public class VercelAnalyticsService : IVercelAnalyticsService
+  public partial class VercelAnalyticsService : IVercelAnalyticsService
   {
     private readonly HttpClient _httpClient;
     private readonly ILogger<VercelAnalyticsService> _logger;
@@ -66,7 +67,7 @@ namespace Ticketa.Infrastructure.ExternalService
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, "Error fetching Vercel analytics count");
+        LogCountError(_logger, ex);
         return (0, 0);
       }
     }
@@ -91,7 +92,7 @@ namespace Ticketa.Infrastructure.ExternalService
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, "Error fetching Vercel analytics aggregate by {By}", by);
+        LogAggregateError(_logger, ex, by);
         return [];
       }
     }
@@ -100,8 +101,8 @@ namespace Ticketa.Infrastructure.ExternalService
     {
       var query = new List<KeyValuePair<string, string>>
       {
-        new("since", since.ToString("yyyy-MM-dd")),
-        new("until", until.ToString("yyyy-MM-dd"))
+        new("since", since.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
+        new("until", until.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
       };
 
       if (!string.IsNullOrWhiteSpace(_options.TeamId))
@@ -112,6 +113,12 @@ namespace Ticketa.Infrastructure.ExternalService
       var separator = path.Contains('?') ? "&" : "?";
       return $"{path}{separator}{qs}";
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Error fetching Vercel analytics count")]
+    private static partial void LogCountError(ILogger logger, Exception ex);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Error fetching Vercel analytics aggregate by {By}")]
+    private static partial void LogAggregateError(ILogger logger, Exception ex, string by);
   }
 
   public class VercelCountResponseDto

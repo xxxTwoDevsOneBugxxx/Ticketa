@@ -45,7 +45,7 @@ namespace Ticketa.Infrastructure.Extensions
       services.AddScoped<IUnitOfWork, UnitOfWork>();
       services.Scan(scan => scan
         .FromAssemblyOf<MoviesService>()
-        .AddClasses(c => c.Where(t => t.Name.EndsWith("Service")
+        .AddClasses(c => c.Where(t => t.Name.EndsWith("Service", StringComparison.Ordinal)
           && t.Name != "ShowtimeCompletionService"
           && t.Name != "TmdbService"
           && t.Name != "VercelAnalyticsService"))

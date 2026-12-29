@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 using Ticketa.Core.DTOs;
 using Ticketa.Core.Entities;
 using Ticketa.Core.Enums;
@@ -33,7 +34,7 @@ namespace Ticketa.Infrastructure.Service
         DateTime? fromDate = null,
         DateTime? toDate = null)
     {
-      ShowtimeStatus? status = segmentedFilter?.ToLower() switch
+      ShowtimeStatus? status = segmentedFilter?.ToLowerInvariant() switch
       {
         "scheduled" => ShowtimeStatus.Scheduled,
         "soldout" => ShowtimeStatus.SoldOut,
@@ -67,13 +68,13 @@ namespace Ticketa.Infrastructure.Service
                 HallName = s.Hall.Name,
                 HallType = s.Hall.Type,
                 VisibleSeatCount = HallTypeHelper.GetTemplate(s.Hall.Type).VisibleSeatCount,
-                StartTime = _timeConversions.EnsureUtcKind(s.StartTime),
-                EndTime = _timeConversions.EnsureUtcKind(s.EndTime),
+                StartTime = TimeConversions.EnsureUtcKind(s.StartTime),
+                EndTime = TimeConversions.EnsureUtcKind(s.EndTime),
                 Price = s.Price,
                 Status = s.Status,
                 HallId = s.HallId,
                 IsArchived = s.IsArchived,
-                ArchivedAt = s.ArchivedAt.HasValue ? _timeConversions.EnsureUtcKind(s.ArchivedAt.Value) : null
+                ArchivedAt = s.ArchivedAt.HasValue ? TimeConversions.EnsureUtcKind(s.ArchivedAt.Value) : null
               }).OrderBy(s => s.StartTime).ToList()
             };
           })
@@ -87,7 +88,7 @@ namespace Ticketa.Infrastructure.Service
 
     private async Task<object> GetAllDataTableAsync(DataTableRequestsDto request, string? search, string? segmentedFilter)
     {
-      ShowtimeStatus? status = segmentedFilter?.ToLower() switch
+      ShowtimeStatus? status = segmentedFilter?.ToLowerInvariant() switch
       {
         "scheduled" => ShowtimeStatus.Scheduled,
         "soldout" => ShowtimeStatus.SoldOut,
@@ -200,13 +201,13 @@ namespace Ticketa.Infrastructure.Service
                 HallName = s.Hall.Name,
                 HallType = s.Hall.Type,
                 VisibleSeatCount = HallTypeHelper.GetTemplate(s.Hall.Type).VisibleSeatCount,
-                StartTime = _timeConversions.EnsureUtcKind(s.StartTime),
-                EndTime = _timeConversions.EnsureUtcKind(s.EndTime),
+                StartTime = TimeConversions.EnsureUtcKind(s.StartTime),
+                EndTime = TimeConversions.EnsureUtcKind(s.EndTime),
                 Price = s.Price,
                 Status = s.Status,
                 HallId = s.HallId,
                 IsArchived = s.IsArchived,
-                ArchivedAt = s.ArchivedAt.HasValue ? _timeConversions.EnsureUtcKind(s.ArchivedAt.Value) : null
+                ArchivedAt = s.ArchivedAt.HasValue ? TimeConversions.EnsureUtcKind(s.ArchivedAt.Value) : null
               }).OrderBy(s => s.StartTime).ToList()
             };
           })
@@ -263,7 +264,7 @@ namespace Ticketa.Infrastructure.Service
     {
       var spec = new ShowtimeByIdSpecification(id);
       var showtimes = await _uow.Showtimes.GetAllWithSpecAsync(spec);
-      return showtimes.FirstOrDefault();
+      return showtimes.Count > 0 ? showtimes[0] : null;
     }
 
     public async Task<ShowtimeUpsertDto?> GetForUpsertAsync(int id)
@@ -348,7 +349,7 @@ namespace Ticketa.Infrastructure.Service
     int showtimeId, CancellationToken ct = default)
     {
       var spec = new ShowtimeByIdSpecification(showtimeId);
-      var showtime = await _uow.Showtimes.GetEntityWithSpecAsync(spec);
+      var showtime = await _uow.Showtimes.GetEntityWithSpecAsync(spec, ct);
       if (showtime is null) return null;
 
 
@@ -373,7 +374,7 @@ namespace Ticketa.Infrastructure.Service
         MoviePosterPath = showtime.Movie.PosterPath,
         HallName = showtime.Hall.Name,
         HallType = showtime.Hall.Type.ToString(),
-        StartsAt = _timeConversions.EnsureUtcKind(showtime.StartTime),
+        StartsAt = TimeConversions.EnsureUtcKind(showtime.StartTime),
         BasePrice = showtime.Price,
         Rows = template.Rows,
         SeatsPerRow = template.SeatsPerRow,
@@ -402,10 +403,10 @@ namespace Ticketa.Infrastructure.Service
       return null;
     }
 
-    public async Task<IEnumerable<HallTimelineDto>> GetByDateAsync(DateOnly date, CancellationToken ct = default)
+    public async Task<IEnumerable<HallTimelineDto>> GetByDateAsync(DateOnly targetDate, CancellationToken ct = default)
     {
-      var dayStart = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-      var dayEnd = date.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
+      var dayStart = targetDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+      var dayEnd = targetDate.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
 
       var showtimes = await _uow.Showtimes.GetAllWithSpecAsync(
           new ShowtimeByDateSpecification(dayStart, dayEnd), ct);
@@ -433,8 +434,8 @@ namespace Ticketa.Infrastructure.Service
               MovieId = s.MovieId,
               MovieTitle = s.Movie.Title,
               RuntimeMinutes = s.Movie.RuntimeMinutes,
-              StartTime = _timeConversions.EnsureUtcKind(s.StartTime),
-              EndTime = _timeConversions.EnsureUtcKind(s.EndTime),
+              StartTime = TimeConversions.EnsureUtcKind(s.StartTime),
+              EndTime = TimeConversions.EnsureUtcKind(s.EndTime),
               Price = s.Price,
               Status = (int)s.Status,
               PosterPath = s.Movie.PosterPath,
@@ -465,7 +466,7 @@ namespace Ticketa.Infrastructure.Service
                   continue;
                 }
 
-                var startLocal = DateTime.Parse(change.StartTime);
+                var startLocal = DateTime.Parse(change.StartTime, CultureInfo.InvariantCulture);
                 var utcStart = _timeConversions.ConvertToUtc(startLocal);
 
                 if (utcStart < DateTime.UtcNow)
@@ -532,7 +533,7 @@ namespace Ticketa.Infrastructure.Service
 
                 if (!string.IsNullOrEmpty(change.StartTime))
                 {
-                  var startLocal = DateTime.Parse(change.StartTime);
+                  var startLocal = DateTime.Parse(change.StartTime, CultureInfo.InvariantCulture);
                   var utcStart = _timeConversions.ConvertToUtc(startLocal);
 
                   if (utcStart < DateTime.UtcNow)

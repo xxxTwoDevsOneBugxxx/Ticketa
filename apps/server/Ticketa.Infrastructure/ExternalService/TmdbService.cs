@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Ticketa.Core.DTOs;
@@ -7,7 +8,7 @@ using Ticketa.Core.Interfaces.Services;
 
 namespace Ticketa.Infrastructure.ExternalService
 {
-  public class TmdbService : ITmdbService
+  public partial class TmdbService : ITmdbService
   {
     private readonly HttpClient _httpClient;
     private readonly ILogger<TmdbService> _logger;
@@ -20,7 +21,7 @@ namespace Ticketa.Infrastructure.ExternalService
       var apiKey = configuration["Tmdb:ApiKey"];
       if (string.IsNullOrWhiteSpace(apiKey))
       {
-        _logger.LogWarning("TMDB API key not configured. External TMDB integrations will be unavailable.");
+        LogMissingApiKey(_logger);
       }
       else
       {
@@ -39,7 +40,7 @@ namespace Ticketa.Infrastructure.ExternalService
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, $"Error fetching now playing movies");
+        LogNowPlayingError(_logger, ex);
         return [];
       }
     }
@@ -53,7 +54,7 @@ namespace Ticketa.Infrastructure.ExternalService
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, $"Error fetching movie {tmdbId} from TMDB");
+        LogMovieFetchError(_logger, ex, tmdbId);
         return null;
       }
     }
@@ -74,7 +75,7 @@ namespace Ticketa.Infrastructure.ExternalService
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, $"error fetching trailer for movie {tmdbId}");
+        LogTrailerFetchError(_logger, ex, tmdbId);
         return null;
       }
     }
@@ -89,7 +90,7 @@ namespace Ticketa.Infrastructure.ExternalService
       }
       catch (Exception ex)
       {
-        _logger.LogError(ex, $"Error fetching details for movie {tmdbId}");
+        LogMovieDetailsError(_logger, ex, tmdbId);
         return new TmdbMovieDetailDto();
       }
     }
@@ -109,7 +110,7 @@ namespace Ticketa.Infrastructure.ExternalService
         var response = await _httpClient.GetFromJsonAsync<TmdbPopularResponseDto>(url, ct);
         var results = response?.Results ?? [];
 
-        if (!results.Any() && IsArabic(query))
+        if (results.Count == 0 && IsArabic(query))
         {
           var fallbackUrl = $"search/movie?language=en-US&query={encoded}&page=1";
           var fallbackResponse = await _httpClient.GetFromJsonAsync<TmdbPopularResponseDto>(fallbackUrl, ct);
@@ -121,7 +122,7 @@ namespace Ticketa.Infrastructure.ExternalService
       catch (Exception ex)
       {
         var safeQuery = query.Replace("\n", " ").Replace("\r", " ");
-        _logger.LogError(ex, $"error searching tmdb for query: {safeQuery}");
+        LogSearchError(_logger, ex, safeQuery);
         return [];
       }
     }
@@ -131,15 +132,36 @@ namespace Ticketa.Infrastructure.ExternalService
       var response = await _httpClient.GetAsync($"movie/{tmdbId}/credits", ct);
       if (!response.IsSuccessStatusCode)
       {
-        _logger.LogError($"Failed to fetch credits for movie {tmdbId}. Status code: {response.StatusCode}");
+        LogCreditsFetchFailed(_logger, tmdbId, response.StatusCode);
         return null;
       }
-      return await response.Content.ReadFromJsonAsync<TmdbCreditsDto>();
+      return await response.Content.ReadFromJsonAsync<TmdbCreditsDto>(cancellationToken: ct);
     }
 
-    private bool IsArabic(string text)
+    private static bool IsArabic(string text)
     {
       return text.Any(c => c >= 0x0600 && c <= 0x06FF);
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "TMDB API key not configured. External TMDB integrations will be unavailable.")]
+    private static partial void LogMissingApiKey(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Error fetching now playing movies")]
+    private static partial void LogNowPlayingError(ILogger logger, Exception ex);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Error fetching movie {TmdbId} from TMDB")]
+    private static partial void LogMovieFetchError(ILogger logger, Exception ex, int tmdbId);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "error fetching trailer for movie {TmdbId}")]
+    private static partial void LogTrailerFetchError(ILogger logger, Exception ex, int tmdbId);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Error fetching details for movie {TmdbId}")]
+    private static partial void LogMovieDetailsError(ILogger logger, Exception ex, int tmdbId);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "error searching tmdb for query: {SafeQuery}")]
+    private static partial void LogSearchError(ILogger logger, Exception ex, string safeQuery);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Failed to fetch credits for movie {TmdbId}. Status code: {StatusCode}")]
+    private static partial void LogCreditsFetchFailed(ILogger logger, int tmdbId, HttpStatusCode statusCode);
   }
 }

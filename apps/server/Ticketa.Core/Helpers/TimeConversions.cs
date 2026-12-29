@@ -22,7 +22,7 @@ namespace Ticketa.Core.Helpers
     public DateTime ConvertFromUtc(DateTime utc) =>
         DateTime.SpecifyKind(TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), _appTimeZone), DateTimeKind.Unspecified);
 
-    public DateTime EnsureUtcKind(DateTime dt) =>
+    public static DateTime EnsureUtcKind(DateTime dt) =>
         DateTime.SpecifyKind(dt, DateTimeKind.Utc);
 
   }

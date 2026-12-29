@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Stripe;
+using System.Globalization;
 using System.Text.Json;
 using Ticketa.Core.DTOs;
 using Ticketa.Core.Entities;
@@ -14,7 +15,7 @@ using Ticketa.Core.Specifications;
 
 namespace Ticketa.Infrastructure.Service
 {
-  public class PaymentService(
+  public partial class PaymentService(
       IUnitOfWork uow,
       IBookingService bookingService,
       IEmailService emailService,
@@ -44,7 +45,7 @@ namespace Ticketa.Infrastructure.Service
       if (paymentIntent.Metadata["userId"] != userId)
         return BookingResultDto.Failure("Unauthorized access.");
 
-      var showtimeId = int.Parse(paymentIntent.Metadata["showtimeId"]);
+      var showtimeId = int.Parse(paymentIntent.Metadata["showtimeId"], CultureInfo.InvariantCulture);
       var seats = JsonSerializer.Deserialize<List<SeatDto>>(paymentIntent.Metadata["seats"])!;
 
       var payment = await _uow.Payments.GetAsync(p => p.StripePaymentIntentId == paymentIntentId);
@@ -54,14 +55,14 @@ namespace Ticketa.Infrastructure.Service
       // 1. Idempotency Check: Already Completed (cached success)
       if (payment.Status == PaymentStatus.Completed)
       {
-        _logger.LogInformation("Payment {IntentId} already processed (Completed), returning cached result", paymentIntentId);
+        LogPaymentAlreadyCompleted(_logger, paymentIntentId);
         return BookingResultDto.Success(payment.BookingReference ?? "", payment.TotalAmount);
       }
 
       // 2. Idempotency Check: Already Refunded (Requirement 10)
       if (payment.Status == PaymentStatus.Refunded)
       {
-        _logger.LogWarning("Payment {IntentId} was already refunded, rejecting repeat confirmation", paymentIntentId);
+        LogPaymentAlreadyRefunded(_logger, paymentIntentId);
         return BookingResultDto.Conflict(seats);
       }
 
@@ -71,7 +72,7 @@ namespace Ticketa.Infrastructure.Service
         var existingBooking = await _uow.Bookings.GetBookingByRefrenceAsync(payment.BookingReference, ct);
         if (existingBooking is not null)
         {
-          _logger.LogInformation("Reconciled existing booking {Reference} for Payment {IntentId}", existingBooking.BookingRefrence, paymentIntentId);
+          LogBookingReconciled(_logger, existingBooking.BookingRefrence, paymentIntentId);
           payment.Status = PaymentStatus.Completed;
           payment.CompletedAt ??= DateTime.UtcNow;
           await _uow.SaveAsync();
@@ -90,7 +91,7 @@ namespace Ticketa.Infrastructure.Service
         var reloaded = await _uow.Payments.GetAsync(p => p.StripePaymentIntentId == paymentIntentId);
         if (reloaded is not null && reloaded.Status == PaymentStatus.Completed)
         {
-          _logger.LogInformation("Concurrent confirmation detected: Payment {IntentId} already completed", paymentIntentId);
+          LogConcurrentConfirmationDetected(_logger, paymentIntentId);
           return BookingResultDto.Success(reloaded.BookingReference ?? "", reloaded.TotalAmount);
         }
 
@@ -98,8 +99,7 @@ namespace Ticketa.Infrastructure.Service
         var userBooking = await _uow.Bookings.GetAsync(b => b.UserId == userId && b.ShowtimeId == showtimeId && b.Status == BookingStatus.Confirmed);
         if (userBooking is not null)
         {
-          _logger.LogInformation("Concurrent booking already confirmed for User {UserId}, Showtime {ShowtimeId}: {Reference}",
-            userId, showtimeId, userBooking.BookingRefrence);
+          LogConcurrentBookingConfirmed(_logger, userId, showtimeId, userBooking.BookingRefrence);
           payment.BookingReference = userBooking.BookingRefrence;
           payment.Status = PaymentStatus.Completed;
           payment.CompletedAt ??= DateTime.UtcNow;
@@ -175,25 +175,25 @@ namespace Ticketa.Infrastructure.Service
                 }
                 catch (Exception ex)
                 {
-                  _logger.LogError(ex, "Background ticket email failed for booking {Reference}", result.BookingReference);
+                  LogBackgroundEmailFailed(_logger, ex, result.BookingReference);
                 }
-              });
+              }, CancellationToken.None);
             }
           }
         }
         catch (Exception ex)
         {
-          _logger.LogError(ex, "Ticket email failed for booking {Reference}", result.BookingReference);
+          LogTicketEmailFailed(_logger, ex, result.BookingReference);
         }
       }
 
       return result;
     }
 
-    public async Task<PaymentIntentResultDto> CreateIntentAsync(CreatePaymentIntentDto dto, string userId, CancellationToken ct = default)
+    public async Task<PaymentIntentResultDto?> CreateIntentAsync(CreatePaymentIntentDto dto, string userId, CancellationToken ct = default)
     {
       var spec = new ShowtimeByIdSpecification(dto.ShowtimeId);
-      var showtime = await _uow.Showtimes.GetEntityWithSpecAsync(spec);
+      var showtime = await _uow.Showtimes.GetEntityWithSpecAsync(spec, ct);
       if (showtime is null) return null;
 
       var template = HallTypeHelper.GetTemplate(showtime.Hall.Type);
@@ -227,7 +227,7 @@ namespace Ticketa.Infrastructure.Service
       var metaData = new Dictionary<string, string>
       {
         ["userId"] = userId,
-        ["showtimeId"] = dto.ShowtimeId.ToString(),
+        ["showtimeId"] = dto.ShowtimeId.ToString(CultureInfo.InvariantCulture),
         ["seats"] = JsonSerializer.Serialize(dto.Seats)
       };
 
@@ -273,8 +273,7 @@ namespace Ticketa.Infrastructure.Service
       }
       catch (DbUpdateException ex)
       {
-        _logger.LogWarning(ex, "Concurrent create-intent collision for User={UserId}, Showtime={ShowtimeId}, Seats={SeatHash}. Converging on existing payment.",
-          userId, dto.ShowtimeId, seatHash);
+        LogCreateIntentCollision(_logger, ex, userId, dto.ShowtimeId, seatHash);
 
         var winner = await _uow.Payments.GetEntityWithSpecAsync(dedupSpec, ct);
         if (winner is not null)
@@ -313,6 +312,30 @@ namespace Ticketa.Infrastructure.Service
           .OrderBy(s => s.Row).ThenBy(s => s.SeatNumber)
           .Select(s => $"{s.Row}:{s.SeatNumber}"));
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Payment {IntentId} already processed (Completed), returning cached result")]
+    private static partial void LogPaymentAlreadyCompleted(ILogger logger, string intentId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Payment {IntentId} was already refunded, rejecting repeat confirmation")]
+    private static partial void LogPaymentAlreadyRefunded(ILogger logger, string intentId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Reconciled existing booking {Reference} for Payment {IntentId}")]
+    private static partial void LogBookingReconciled(ILogger logger, string reference, string intentId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Concurrent confirmation detected: Payment {IntentId} already completed")]
+    private static partial void LogConcurrentConfirmationDetected(ILogger logger, string intentId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Concurrent booking already confirmed for User {UserId}, Showtime {ShowtimeId}: {Reference}")]
+    private static partial void LogConcurrentBookingConfirmed(ILogger logger, string userId, int showtimeId, string reference);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Background ticket email failed for booking {Reference}")]
+    private static partial void LogBackgroundEmailFailed(ILogger logger, Exception ex, string? reference);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Ticket email failed for booking {Reference}")]
+    private static partial void LogTicketEmailFailed(ILogger logger, Exception ex, string? reference);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Concurrent create-intent collision for User={UserId}, Showtime={ShowtimeId}, Seats={SeatHash}. Converging on existing payment.")]
+    private static partial void LogCreateIntentCollision(ILogger logger, Exception ex, string userId, int showtimeId, string seatHash);
 
   }
 }

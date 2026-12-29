@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
+using System.Globalization;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Ticketa.Core.DTOs;
@@ -377,7 +379,7 @@ namespace Ticketa.Infrastructure.Service
       {
         decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(dto.Token));
       }
-      catch (Exception ex)
+      catch (Exception)
       {
         return (false, "Invalid token format.");
       }
@@ -392,7 +394,8 @@ namespace Ticketa.Infrastructure.Service
       return (true, null);
     }
 
-    private static string GenerateSixDigitCode() => Random.Shared.Next(100_000, 999_999).ToString();
+    private static string GenerateSixDigitCode() =>
+      RandomNumberGenerator.GetInt32(100_000, 1_000_000).ToString(CultureInfo.InvariantCulture);
 
   }
 }

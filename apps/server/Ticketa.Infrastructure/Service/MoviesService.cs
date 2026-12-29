@@ -1,4 +1,5 @@
 using AutoMapper;
+using System.Globalization;
 using Ticketa.Core.DTOs;
 using Ticketa.Core.DTOs.Common;
 using Ticketa.Core.Entities;
@@ -116,11 +117,11 @@ namespace Ticketa.Infrastructure.Service
       return await _uow.Movies.GetAsync(m => m.Id == id);
     }
 
-    public async Task<MovieImportResultDto> ImportMoviesAsync(List<int> tmdbIds, CancellationToken cancellationToken)
+    public async Task<MovieImportResultDto> ImportMoviesAsync(List<int> ids, CancellationToken ct)
     {
       var result = new MovieImportResultDto();
 
-      var selectedIds = tmdbIds.Distinct().ToList();
+      var selectedIds = ids.Distinct().ToList();
       var existingIds = await _uow.Movies.ExistingTmdbIdsAsync(selectedIds);
       var idsToImport = selectedIds.Where(id => !existingIds.Contains(id)).ToList();
 
@@ -128,8 +129,8 @@ namespace Ticketa.Infrastructure.Service
 
       foreach (var tmdbId in idsToImport)
       {
-        var movieDetails = await _tmdbService.GetMovieDetailAsync(tmdbId, cancellationToken);
-        var credits = await _tmdbService.GetCreditsAsync(tmdbId, cancellationToken);
+        var movieDetails = await _tmdbService.GetMovieDetailAsync(tmdbId, ct);
+        var credits = await _tmdbService.GetCreditsAsync(tmdbId, ct);
 
         if (movieDetails == null || movieDetails.TmdbId == 0)
         {
@@ -143,7 +144,7 @@ namespace Ticketa.Infrastructure.Service
         movie.Overview ??= string.Empty;
         movie.Title ??= string.Empty;
 
-        movie.TrailerKey = await _tmdbService.GetTrailerKeyAsync(tmdbId, cancellationToken);
+        movie.TrailerKey = await _tmdbService.GetTrailerKeyAsync(tmdbId, ct);
         movie.RuntimeMinutes = movieDetails.Runtime;
 
         if (credits is not null)
@@ -164,7 +165,7 @@ namespace Ticketa.Infrastructure.Service
         movieGenrePairs.Add((movie, movieDetails.Genres));
       }
 
-      if (movieGenrePairs.Any())
+      if (movieGenrePairs.Count > 0)
       {
         var allGenreDtos = movieGenrePairs
             .SelectMany(p => p.Genres)
@@ -179,7 +180,7 @@ namespace Ticketa.Infrastructure.Service
             .Select(g => new Genre { TmdbId = g.Id, Name = g.Name })
             .ToList();
 
-        if (newGenres.Any())
+        if (newGenres.Count > 0)
         {
           await _uow.Genres.AddRangeAsync(newGenres);
           await _uow.SaveAsync();
@@ -206,16 +207,16 @@ namespace Ticketa.Infrastructure.Service
     }
 
 
-    public async Task<IEnumerable<MovieSearchResultDto>> SearchMoviesAsync(string query, CancellationToken cancellationToken)
+    public async Task<IEnumerable<MovieSearchResultDto>> SearchMoviesAsync(string query, CancellationToken ct)
     {
-      var results = await _tmdbService.SearchMoviesAsync(query, cancellationToken);
+      var results = await _tmdbService.SearchMoviesAsync(query, ct);
 
       return results.Select(m => new MovieSearchResultDto
       {
         Value = m.TmdbId,
         Text = m.Title,
         Year = m.ReleaseDate?.Length >= 4 ? m.ReleaseDate[..4] : "N/A",
-        Rating = m.VoteAverage.ToString("F1"),
+        Rating = m.VoteAverage.ToString("F1", CultureInfo.InvariantCulture),
         Poster = m.PosterPath,
         Overview = m.Overview
       });
@@ -347,7 +348,7 @@ namespace Ticketa.Infrastructure.Service
       return MapToActiveMovieDto(movie, showtimes, includeCast: true);
     }
 
-    private ActiveMovieWithDetailsDto MapToActiveMovieDto(
+    private static MovieDetailsDto MapToActiveMovieDto(
         Movie movie,
         IEnumerable<Showtime> showtimes,
         bool includeCast = false)
@@ -380,7 +381,7 @@ namespace Ticketa.Infrastructure.Service
                   Order = c.Order
                 }).ToList()
             : [],
-        Showtimes = showtimeList.Select(s => _timeConversions.EnsureUtcKind(s.StartTime)).OrderBy(t => t).ToList(),
+        Showtimes = showtimeList.Select(s => TimeConversions.EnsureUtcKind(s.StartTime)).OrderBy(t => t).ToList(),
         HallType = ResolvePrimaryHallType(showtimeList).ToString()
       };
     }
@@ -397,7 +398,7 @@ namespace Ticketa.Infrastructure.Service
 
     private static MovieStatus? MapStatus(string? segmentedFilter)
     {
-      return segmentedFilter?.ToLower() switch
+      return segmentedFilter?.ToLowerInvariant() switch
       {
         "active" => MovieStatus.Active,
         "coming" => MovieStatus.ComingSoon,

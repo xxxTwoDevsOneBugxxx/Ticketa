@@ -15,7 +15,7 @@ namespace Ticketa.Infrastructure.Service
       _settings = settings;
     }
 
-    public async Task SendEmailAsync(string toEmail, string subject, string htmlBody)
+    public async Task SendEmailAsync(string recipient, string subject, string htmlBody)
     {
       if (string.IsNullOrWhiteSpace(_settings.Host) || string.IsNullOrWhiteSpace(_settings.Username))
       {
@@ -28,7 +28,7 @@ namespace Ticketa.Infrastructure.Service
 
       var message = new MimeMessage();
       message.From.Add(new MailboxAddress(fromName, fromEmail));
-      message.To.Add(MailboxAddress.Parse(toEmail));
+      message.To.Add(MailboxAddress.Parse(recipient));
       message.Subject = subject;
 
       message.Body = new BodyBuilder
@@ -45,7 +45,7 @@ namespace Ticketa.Infrastructure.Service
     }
 
     public async Task SendEmailWithInlineImageAsync(
-        string to, string subject, string htmlBody,
+        string recipient, string subject, string htmlBody,
         byte[] imageBytes, string contentId, CancellationToken ct = default)
     {
       if (string.IsNullOrWhiteSpace(_settings.Host) || string.IsNullOrWhiteSpace(_settings.Username))
@@ -59,7 +59,7 @@ namespace Ticketa.Infrastructure.Service
 
       var message = new MimeMessage();
       message.From.Add(new MailboxAddress(fromName, fromEmail));
-      message.To.Add(MailboxAddress.Parse(to));
+      message.To.Add(MailboxAddress.Parse(recipient));
       message.Subject = subject;
 
       var builder = new BodyBuilder { HtmlBody = htmlBody };

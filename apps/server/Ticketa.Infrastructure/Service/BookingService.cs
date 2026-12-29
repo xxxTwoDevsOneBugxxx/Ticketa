@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
+using System.Security.Cryptography;
 using Ticketa.Core.DTOs;
 using Ticketa.Core.Entities;
 using Ticketa.Core.Enums;
@@ -10,7 +12,7 @@ using Ticketa.Core.Specifications;
 
 namespace Ticketa.Infrastructure.Service
 {
-  public class BookingService(IUnitOfWork uow, ILogger<BookingService> logger, TimeConversions timeConversions) : IBookingService
+  public partial class BookingService(IUnitOfWork uow, ILogger<BookingService> logger) : IBookingService
   {
     private readonly IUnitOfWork _uow = uow;
     private readonly ILogger<BookingService> _logger = logger;
@@ -27,15 +29,18 @@ namespace Ticketa.Infrastructure.Service
 
     private async Task<BookingResultDto> CreateInternalAsync(BookingCreateDto dto, string userId, Payment? payment, CancellationToken ct = default)
     {
-      _logger.LogInformation("Booking attempt: ShowtimeId={ShowtimeId}, Seats={Seats}, UserId={UserId}, PaymentId={PaymentId}",
-        dto.ShowtimeId, dto.Seats.Select(s => $"R{s.Row}S{s.SeatNumber}"), userId, payment?.Id);
+      if (_logger.IsEnabled(LogLevel.Information))
+      {
+        var seatLabels = dto.Seats.Select(s => $"R{s.Row}S{s.SeatNumber}");
+        LogBookingAttempt(_logger, dto.ShowtimeId, seatLabels, userId, payment?.Id);
+      }
 
       var spec = new ShowtimeByIdSpecification(dto.ShowtimeId);
       var showtime = await _uow.Showtimes.GetEntityWithSpecAsync(spec, ct);
 
       if (showtime is null)
       {
-        _logger.LogWarning("Booking conflict: ShowtimeId={ShowtimeId} not found", dto.ShowtimeId);
+        LogShowtimeNotFound(_logger, dto.ShowtimeId);
         return BookingResultDto.Conflict([]);
       }
 
@@ -48,8 +53,7 @@ namespace Ticketa.Infrastructure.Service
         var committedBooking = await _uow.Bookings.GetAsync(b => b.UserId == userId && b.ShowtimeId == dto.ShowtimeId && b.Status == BookingStatus.Confirmed);
         if (committedBooking is not null)
         {
-          _logger.LogInformation("Reconciled existing confirmed booking {Reference} for User {UserId}, Showtime {ShowtimeId}",
-            committedBooking.BookingRefrence, userId, dto.ShowtimeId);
+          LogBookingReconciled(_logger, committedBooking.BookingRefrence, userId, dto.ShowtimeId);
           if (payment is not null)
           {
             payment.BookingReference = committedBooking.BookingRefrence;
@@ -59,8 +63,10 @@ namespace Ticketa.Infrastructure.Service
           return BookingResultDto.Success(committedBooking.BookingRefrence, committedBooking.TotalAmount);
         }
 
-        _logger.LogWarning("Booking conflict: seats already booked. Conflicts={Conflicts}",
-          conflict.Select(c => $"R{c.Row}S{c.SeatNumber}"));
+        if (_logger.IsEnabled(LogLevel.Warning))
+        {
+          LogSeatsConflict(_logger, conflict.Select(c => $"R{c.Row}S{c.SeatNumber}"));
+        }
         return BookingResultDto.Conflict(conflict.Select(c => new SeatDto { Row = c.Row, SeatNumber = c.SeatNumber }).ToList());
       }
 
@@ -124,7 +130,7 @@ namespace Ticketa.Infrastructure.Service
       }
       catch (DbUpdateException ex)
       {
-        _logger.LogWarning(ex, "Booking save conflict");
+        LogBookingSaveConflict(_logger, ex);
 
         // Revert in-memory payment mutations since this local save failed
         if (payment is not null)
@@ -138,8 +144,7 @@ namespace Ticketa.Infrastructure.Service
         var committedBooking = await _uow.Bookings.GetAsync(b => b.UserId == userId && b.ShowtimeId == dto.ShowtimeId && b.Status == BookingStatus.Confirmed);
         if (committedBooking is not null)
         {
-          _logger.LogInformation("Concurrent request successfully committed booking {Reference} for User {UserId}, Showtime {ShowtimeId}",
-            committedBooking.BookingRefrence, userId, dto.ShowtimeId);
+          LogConcurrentBookingCommitted(_logger, committedBooking.BookingRefrence, userId, dto.ShowtimeId);
           if (payment is not null)
           {
             payment.BookingReference = committedBooking.BookingRefrence;
@@ -155,7 +160,7 @@ namespace Ticketa.Infrastructure.Service
         return BookingResultDto.Conflict(lateConflict.Select(c => new SeatDto { Row = c.Row, SeatNumber = c.SeatNumber }).ToList());
       }
 
-      _logger.LogInformation("Booking successful: Reference={Ref}", booking.BookingRefrence);
+      LogBookingSuccessful(_logger, booking.BookingRefrence);
       return BookingResultDto.Success(booking.BookingRefrence, booking.TotalAmount);
     }
     public async Task<BookingDetailsDto?> GetByReferenceAsync(string reference, CancellationToken ct = default)
@@ -168,12 +173,12 @@ namespace Ticketa.Infrastructure.Service
         CustomerEmail = booking.User.Email!,
         CustomerFirstName = booking.User.FirstName,
         Status = booking.Status,
-        BookedAt = timeConversions.EnsureUtcKind(booking.BookedAt),
+        BookedAt = TimeConversions.EnsureUtcKind(booking.BookedAt),
         TotalAmount = booking.TotalAmount,
         MovieTitle = booking.Showtime.Movie.Title,
         MoviePosterPath = booking.Showtime.Movie.PosterPath,
         MovieBackdropPath = booking.Showtime.Movie.BackdropPath,
-        StartsAt = timeConversions.EnsureUtcKind(booking.Showtime.StartTime),
+        StartsAt = TimeConversions.EnsureUtcKind(booking.Showtime.StartTime),
         HallName = booking.Showtime.Hall.Name,
         HallType = booking.Showtime.Hall.Type.ToString(),
         Seats = booking.BookedSeats.Select(s => new BookingDetailsSeatDto
@@ -251,7 +256,29 @@ namespace Ticketa.Infrastructure.Service
       return (true, "Bookings cancelled successfully.");
     }
 
-    private static string GenerateRefrence() => $"TKT-{DateTime.UtcNow:yyyyMMdd}-{Random.Shared.Next(1000, 9999)}";
+    private static string GenerateRefrence() =>
+      $"TKT-{DateTime.UtcNow.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}-{RandomNumberGenerator.GetInt32(1000, 10000).ToString(CultureInfo.InvariantCulture)}";
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Booking attempt: ShowtimeId={ShowtimeId}, Seats={Seats}, UserId={UserId}, PaymentId={PaymentId}")]
+    private static partial void LogBookingAttempt(ILogger logger, int showtimeId, IEnumerable<string> seats, string userId, int? paymentId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Booking conflict: ShowtimeId={ShowtimeId} not found")]
+    private static partial void LogShowtimeNotFound(ILogger logger, int showtimeId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Reconciled existing confirmed booking {Reference} for User {UserId}, Showtime {ShowtimeId}")]
+    private static partial void LogBookingReconciled(ILogger logger, string reference, string userId, int showtimeId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Booking conflict: seats already booked. Conflicts={Conflicts}")]
+    private static partial void LogSeatsConflict(ILogger logger, IEnumerable<string> conflicts);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Booking save conflict")]
+    private static partial void LogBookingSaveConflict(ILogger logger, Exception ex);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Concurrent request successfully committed booking {Reference} for User {UserId}, Showtime {ShowtimeId}")]
+    private static partial void LogConcurrentBookingCommitted(ILogger logger, string reference, string userId, int showtimeId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Booking successful: Reference={Ref}")]
+    private static partial void LogBookingSuccessful(ILogger logger, string @ref);
 
   }
 }

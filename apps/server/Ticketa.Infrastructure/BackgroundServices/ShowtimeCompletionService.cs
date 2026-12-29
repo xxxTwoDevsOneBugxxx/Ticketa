@@ -7,7 +7,7 @@ using Ticketa.Core.Specifications;
 
 namespace Ticketa.Infrastructure.BackgroundServices
 {
-  public class ShowtimeCompletionService : BackgroundService
+  public partial class ShowtimeCompletionService : BackgroundService
   {
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<ShowtimeCompletionService> _logger;
@@ -21,7 +21,7 @@ namespace Ticketa.Infrastructure.BackgroundServices
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-      _logger.LogInformation("ShowtimeCompletionService started");
+      LogServiceStarted(_logger);
 
       while (!stoppingToken.IsCancellationRequested)
       {
@@ -32,7 +32,7 @@ namespace Ticketa.Infrastructure.BackgroundServices
         }
         catch (Exception ex)
         {
-          _logger.LogError(ex, "Error in showtime completion cycle");
+          LogCompletionCycleError(_logger, ex);
         }
 
         await Task.Delay(_checkInterval, stoppingToken);
@@ -57,7 +57,7 @@ namespace Ticketa.Infrastructure.BackgroundServices
 
       await uow.SaveAsync();
 
-      _logger.LogInformation("Closed bookings for {Count} showtime(s)", showtimes.Count);
+      LogBookingsClosed(_logger, showtimes.Count);
     }
 
     private async Task ArchiveExpiredShowtimesAsync(CancellationToken ct)
@@ -79,7 +79,19 @@ namespace Ticketa.Infrastructure.BackgroundServices
 
       await uow.SaveAsync();
 
-      _logger.LogInformation("Archived {Count} expired showtime(s)", expiredShowtimes.Count);
+      LogExpiredShowtimesArchived(_logger, expiredShowtimes.Count);
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "ShowtimeCompletionService started")]
+    private static partial void LogServiceStarted(ILogger logger);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Error in showtime completion cycle")]
+    private static partial void LogCompletionCycleError(ILogger logger, Exception ex);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Closed bookings for {Count} showtime(s)")]
+    private static partial void LogBookingsClosed(ILogger logger, int count);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Archived {Count} expired showtime(s)")]
+    private static partial void LogExpiredShowtimesArchived(ILogger logger, int count);
   }
 }
