@@ -1,10 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Ticketa.Core.DTOs;
-using Ticketa.Core.Entities;
-using Ticketa.Core.Enums;
 using Ticketa.Core.Helpers;
-using Ticketa.Core.Interfaces;
-using Ticketa.Core.Specifications;
+using Ticketa.Core.Interfaces.IServices;
 using Ticketa.Infrastructure.Authorization;
 using static Ticketa.Core.Helpers.Permissions;
 
@@ -13,11 +10,11 @@ namespace Ticketa.Web.Controllers
     [RequirePermission(Halls.View)]
     public class HallController : Controller
     {
-        private readonly IUnitOfWork _uow;
+        private readonly IHallService _hallService;
 
-        public HallController(IUnitOfWork uow)
+        public HallController(IHallService hallService)
         {
-            _uow = uow;
+            _hallService = hallService;
         }
 
         public ActionResult Index()
@@ -30,8 +27,7 @@ namespace Ticketa.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var spec = new HallSpecification();
-            var halls = await _uow.Halls.GetAllWithSpecAsync(spec);
+            var halls = await _hallService.GetAllWithShowtimesAsync();
             var result = halls.Select((h, index) =>
             {
                 var template = HallTypeHelper.GetTemplate(h.Type);
@@ -59,7 +55,7 @@ namespace Ticketa.Web.Controllers
             if (!id.HasValue)
                 return PartialView("_CreateHallModal", new HallUpsertDto());
 
-            var hall = await _uow.Halls.GetAsync(h => h.Id == id.Value);
+            var hall = await _hallService.GetByIdAsync(id.Value);
 
             if (hall is null)
                 return NotFound();
@@ -85,7 +81,7 @@ namespace Ticketa.Web.Controllers
             {
                 if (effectiveId.HasValue)
                 {
-                    var existingHall = await _uow.Halls.GetAsync(h => h.Id == effectiveId.Value);
+                    var existingHall = await _hallService.GetByIdAsync(effectiveId.Value);
                     if (existingHall != null)
                     {
                         dto.Id = existingHall.Id;
@@ -100,24 +96,13 @@ namespace Ticketa.Web.Controllers
             // ── Create ──
             if (!effectiveId.HasValue)
             {
-                if (await IsHallExist(dto.Name, dto.Type))
+                if (await _hallService.ExistsAsync(dto.Name, dto.Type))
                 {
                     ModelState.AddModelError(nameof(HallUpsertDto.Name), $"A {dto.Type} hall named '{dto.Name}' already exists.");
                     return PartialView("_CreateHallModal", dto);
                 }
 
-                var template = HallTypeHelper.GetTemplate(dto.Type);
-
-                var hall = new Hall
-                {
-                    Name = dto.Name,
-                    Type = dto.Type,
-                    TotalRows = template.Rows,
-                    SeatsPerRow = template.SeatsPerRow
-                };
-
-                await _uow.Halls.CreateAsync(hall);
-                await _uow.SaveAsync();
+                var hall = await _hallService.CreateAsync(dto);
 
                 TempData["Success"] = "Hall created successfully";
                 return Json(new
@@ -137,11 +122,11 @@ namespace Ticketa.Web.Controllers
             }
 
             // ── Edit (name-only) ──
-            var existing = await _uow.Halls.GetAsync(h => h.Id == effectiveId.Value);
+            var existing = await _hallService.GetByIdAsync(effectiveId.Value);
             if (existing is null)
                 return NotFound();
 
-            if (await IsHallExist(dto.Name, type: existing.Type, excludedId: effectiveId.Value))
+            if (await _hallService.ExistsAsync(dto.Name, type: existing.Type, excludedId: effectiveId.Value))
             {
                 ModelState.AddModelError(nameof(HallUpsertDto.Name), $"A {existing.Type} hall named '{dto.Name}' already exists.");
                 dto.Id = existing.Id;
@@ -149,9 +134,7 @@ namespace Ticketa.Web.Controllers
                 return PartialView("_EditHallModal", dto);
             }
 
-            existing.Name = dto.Name;
-            _uow.Halls.Update(existing);
-            await _uow.SaveAsync();
+            await _hallService.UpdateNameAsync(effectiveId.Value, dto.Name);
 
             TempData["Success"] = "Hall updated successfully";
             return Json(new { success = true });
@@ -163,7 +146,7 @@ namespace Ticketa.Web.Controllers
         [RequirePermission(Halls.Delete)]
         public async Task<IActionResult> DeleteConfirmation(int id)
         {
-            var hall = await _uow.Halls.GetAsync(h => h.Id == id);
+            var hall = await _hallService.GetByIdAsync(id);
 
             if (hall is null)
                 return NotFound();
@@ -176,20 +159,18 @@ namespace Ticketa.Web.Controllers
         [RequirePermission(Halls.Delete)]
         public async Task<IActionResult> Delete(int id)
         {
-            var hall = await _uow.Halls.GetAsync(h => h.Id == id);
-            if (hall is null)
+            var (found, hasShowtimes) = await _hallService.DeleteAsync(id);
+            if (!found)
             {
                 TempData["Error"] = "The hall was not found";
                 return Json(new { success = false, message = "Hall not found." });
             }
 
-            if (await _uow.Showtimes.AnyAsync(s => s.HallId == id))
+            if (hasShowtimes)
             {
                 return Json(new { success = false, message = "Cannot delete hall because it is associated with showtimes." });
             }
 
-            _uow.Halls.Delete(hall);
-            await _uow.SaveAsync();
             TempData["success"] = "Hall deleted successfully";
             return Json(new { success = true });
         }
@@ -199,7 +180,7 @@ namespace Ticketa.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> ViewMap(int id)
         {
-            var hall = await _uow.Halls.GetAsync(h => h.Id == id);
+            var hall = await _hallService.GetByIdAsync(id);
             if (hall is null)
                 return NotFound();
 
@@ -218,23 +199,6 @@ namespace Ticketa.Web.Controllers
             };
 
             return PartialView("_ViewHallMapModal", vm);
-        }
-
-        // ─── Helpers ──────────────────────────────────────────────────────────────
-
-        /// <summary>
-        /// Checks whether a hall with the same name AND same type already exists.
-        /// On edit, pass excludedId to skip the hall being edited.
-        /// </summary>
-        private async Task<bool> IsHallExist(string name, HallType? type = null, int excludedId = 0)
-        {
-            var normalizedName = name.Trim().ToLowerInvariant();
-            return await _uow.Halls.AnyAsync(h =>
-#pragma warning disable CA1304, CA1311, CA1862 // EF Core translates string.ToLower() to SQL LOWER(); culture-aware overloads are not translatable.
-                h.Name.ToLower() == normalizedName
-#pragma warning restore CA1304, CA1311, CA1862
-                && (type == null || h.Type == type)
-                && h.Id != excludedId);
         }
     }
 }
