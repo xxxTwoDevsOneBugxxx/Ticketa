@@ -134,7 +134,9 @@ namespace Ticketa.Web.Controllers
                 return PartialView("_EditHallModal", dto);
             }
 
-            await _hallService.UpdateNameAsync(effectiveId.Value, dto.Name);
+            var updated = await _hallService.UpdateNameAsync(effectiveId.Value, dto.Name);
+            if (!updated)
+                return NotFound();
 
             TempData["Success"] = "Hall updated successfully";
             return Json(new { success = true });
