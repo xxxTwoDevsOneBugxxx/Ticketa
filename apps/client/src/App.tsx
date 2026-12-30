@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import RootLayout from "./pages/layout/RootLayout";
@@ -5,7 +6,6 @@ import Home from "./pages/Home";
 import MovieDetails from "./pages/MovieDetails";
 import Showtimes from "./pages/Showtimes";
 import ShowtimeSeats from "./pages/ShowtimeSeats";
-import Checkout from "./pages/Checkout";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Scan from "./pages/Scan";
@@ -17,6 +17,8 @@ import Movies from "./pages/Movies";
 import NotFound from "./pages/NotFound";
 import { Analytics } from "@vercel/analytics/react";
 
+const Checkout = lazy(() => import("./pages/Checkout"));
+
 const App = () => {
   return (
     <ErrorBoundary>
@@ -26,7 +28,20 @@ const App = () => {
           <Route path="movies" element={<Movies />} />
           <Route path="showtimes" element={<Showtimes />} />
           <Route path="showtimes/:id" element={<ShowtimeSeats />} />
-          <Route path="checkout" element={<Checkout />} />
+          <Route
+            path="checkout"
+            element={
+              <Suspense
+                fallback={
+                  <div className="min-h-screen flex items-center justify-center text-muted-foreground text-sm">
+                    Loading checkout...
+                  </div>
+                }
+              >
+                <Checkout />
+              </Suspense>
+            }
+          />
           <Route path="movies/:id" element={<MovieDetails />} />
           <Route path="login" element={<Login />} />
           <Route path="forgot-password" element={<ForgetPassword />} />
