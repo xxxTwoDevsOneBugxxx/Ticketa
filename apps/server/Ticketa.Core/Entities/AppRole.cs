@@ -1,13 +1,13 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 
 namespace Ticketa.Core.Entities
 {
-  public class AppRole : IdentityRole
-  {
-    public AppRole() { }
+    public class AppRole : IdentityRole
+    {
+        public AppRole() { }
 
-    public AppRole(string roleName) : base(roleName) { }
+        public AppRole(string roleName) : base(roleName) { }
 
-    public bool IsAdminRole { get; set; }
-  }
+        public bool IsAdminRole { get; set; }
+    }
 }

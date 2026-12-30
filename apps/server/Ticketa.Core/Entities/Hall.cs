@@ -5,18 +5,18 @@ namespace Ticketa.Core.Entities;
 
 public class Hall
 {
-  public int Id { get; set; }
+    public int Id { get; set; }
 
-  [Required]
-  public string Name { get; set; } = string.Empty;
+    [Required]
+    public string Name { get; set; } = string.Empty;
 
-  [Required]
-  public HallType Type { get; set; }
+    [Required]
+    public HallType Type { get; set; }
 
-  public int TotalRows { get; set; }
-  public int SeatsPerRow { get; set; }
+    public int TotalRows { get; set; }
+    public int SeatsPerRow { get; set; }
 
-  public int TotalSeats => TotalRows * SeatsPerRow;
+    public int TotalSeats => TotalRows * SeatsPerRow;
 
-  public ICollection<Showtime> Showtimes { get; set; } = new List<Showtime>();
+    public ICollection<Showtime> Showtimes { get; set; } = new List<Showtime>();
 }

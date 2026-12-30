@@ -11,146 +11,146 @@ using Ticketa.Core.Settings;
 
 namespace Ticketa.Infrastructure.ExternalService
 {
-  public partial class VercelAnalyticsService : IVercelAnalyticsService
-  {
-    private readonly HttpClient _httpClient;
-    private readonly ILogger<VercelAnalyticsService> _logger;
-    private readonly VercelAnalyticsOptions _options;
-
-    public VercelAnalyticsService(
-        HttpClient httpClient,
-        IOptions<VercelAnalyticsOptions> options,
-        ILogger<VercelAnalyticsService> logger)
+    public partial class VercelAnalyticsService : IVercelAnalyticsService
     {
-      _httpClient = httpClient;
-      _options = options.Value;
-      _logger = logger;
+        private readonly HttpClient _httpClient;
+        private readonly ILogger<VercelAnalyticsService> _logger;
+        private readonly VercelAnalyticsOptions _options;
 
-      if (string.IsNullOrWhiteSpace(_options.Token) || string.IsNullOrWhiteSpace(_options.ProjectId))
-        throw new InvalidOperationException("Vercel analytics token/project not configured.");
+        public VercelAnalyticsService(
+            HttpClient httpClient,
+            IOptions<VercelAnalyticsOptions> options,
+            ILogger<VercelAnalyticsService> logger)
+        {
+            _httpClient = httpClient;
+            _options = options.Value;
+            _logger = logger;
 
-      _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _options.Token);
-    }
+            if (string.IsNullOrWhiteSpace(_options.Token) || string.IsNullOrWhiteSpace(_options.ProjectId))
+                throw new InvalidOperationException("Vercel analytics token/project not configured.");
 
-    public async Task<SiteAnalyticsSummaryDto> GetSummaryAsync(
-        DateOnly since, DateOnly until, CancellationToken ct = default)
-    {
-      var countTask = QueryCountAsync(since, until, ct);
-      var countryTask = QueryAggregateAsync("country", since, until, 10, ct);
-      var deviceTask = QueryAggregateAsync("deviceType", since, until, 10, ct);
-      var osTask = QueryAggregateAsync("osName", since, until, 10, ct);
-      var browserTask = QueryAggregateAsync("browserName", since, until, 10, ct);
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _options.Token);
+        }
 
-      await Task.WhenAll(countTask, countryTask, deviceTask, osTask, browserTask);
+        public async Task<SiteAnalyticsSummaryDto> GetSummaryAsync(
+            DateOnly since, DateOnly until, CancellationToken ct = default)
+        {
+            var countTask = QueryCountAsync(since, until, ct);
+            var countryTask = QueryAggregateAsync("country", since, until, 10, ct);
+            var deviceTask = QueryAggregateAsync("deviceType", since, until, 10, ct);
+            var osTask = QueryAggregateAsync("osName", since, until, 10, ct);
+            var browserTask = QueryAggregateAsync("browserName", since, until, 10, ct);
 
-      var (visitors, pageviews) = countTask.Result;
+            await Task.WhenAll(countTask, countryTask, deviceTask, osTask, browserTask);
 
-      return new SiteAnalyticsSummaryDto
-      {
-        Visitors = visitors,
-        PageViews = pageviews,
-        ByCountry = countryTask.Result,
-        ByDevice = deviceTask.Result,
-        ByOs = osTask.Result,
-        ByBrowser = browserTask.Result
-      };
-    }
+            var (visitors, pageviews) = countTask.Result;
 
-    private async Task<(int Visitors, int PageViews)> QueryCountAsync(
-        DateOnly since, DateOnly until, CancellationToken ct)
-    {
-      try
-      {
-        var url = BuildUrl("v1/query/web-analytics/visits/count", since, until);
-        var response = await _httpClient.GetFromJsonAsync<VercelCountResponseDto>(url, ct);
-        return (response?.Data?.Visitors ?? 0, response?.Data?.PageViews ?? 0);
-      }
-      catch (Exception ex)
-      {
-        LogCountError(_logger, ex);
-        return (0, 0);
-      }
-    }
-
-    private async Task<List<AnalyticsBreakdownItemDto>> QueryAggregateAsync(
-        string by, DateOnly since, DateOnly until, int limit, CancellationToken ct)
-    {
-      try
-      {
-        var url = BuildUrl($"v1/query/web-analytics/visits/aggregate?by={Uri.EscapeDataString(by)}&limit={limit}", since, until);
-        var response = await _httpClient.GetFromJsonAsync<VercelAggregateResponseDto>(url, ct);
-
-        return response?.Data?
-            .Where(r => r.Extra.TryGetValue(by, out var value) && value.ValueKind == JsonValueKind.String)
-            .Select(r => new AnalyticsBreakdownItemDto
+            return new SiteAnalyticsSummaryDto
             {
-              Label = r.Extra[by].GetString() ?? "Unknown",
-              Visitors = r.Visitors,
-              PageViews = r.PageViews
-            })
-            .ToList() ?? [];
-      }
-      catch (Exception ex)
-      {
-        LogAggregateError(_logger, ex, by);
-        return [];
-      }
-    }
+                Visitors = visitors,
+                PageViews = pageviews,
+                ByCountry = countryTask.Result,
+                ByDevice = deviceTask.Result,
+                ByOs = osTask.Result,
+                ByBrowser = browserTask.Result
+            };
+        }
 
-    private string BuildUrl(string path, DateOnly since, DateOnly until)
-    {
-      var query = new List<KeyValuePair<string, string>>
+        private async Task<(int Visitors, int PageViews)> QueryCountAsync(
+            DateOnly since, DateOnly until, CancellationToken ct)
+        {
+            try
+            {
+                var url = BuildUrl("v1/query/web-analytics/visits/count", since, until);
+                var response = await _httpClient.GetFromJsonAsync<VercelCountResponseDto>(url, ct);
+                return (response?.Data?.Visitors ?? 0, response?.Data?.PageViews ?? 0);
+            }
+            catch (Exception ex)
+            {
+                LogCountError(_logger, ex);
+                return (0, 0);
+            }
+        }
+
+        private async Task<List<AnalyticsBreakdownItemDto>> QueryAggregateAsync(
+            string by, DateOnly since, DateOnly until, int limit, CancellationToken ct)
+        {
+            try
+            {
+                var url = BuildUrl($"v1/query/web-analytics/visits/aggregate?by={Uri.EscapeDataString(by)}&limit={limit}", since, until);
+                var response = await _httpClient.GetFromJsonAsync<VercelAggregateResponseDto>(url, ct);
+
+                return response?.Data?
+                    .Where(r => r.Extra.TryGetValue(by, out var value) && value.ValueKind == JsonValueKind.String)
+                    .Select(r => new AnalyticsBreakdownItemDto
+                    {
+                        Label = r.Extra[by].GetString() ?? "Unknown",
+                        Visitors = r.Visitors,
+                        PageViews = r.PageViews
+                    })
+                    .ToList() ?? [];
+            }
+            catch (Exception ex)
+            {
+                LogAggregateError(_logger, ex, by);
+                return [];
+            }
+        }
+
+        private string BuildUrl(string path, DateOnly since, DateOnly until)
+        {
+            var query = new List<KeyValuePair<string, string>>
       {
         new("since", since.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
         new("until", until.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
       };
 
-      if (!string.IsNullOrWhiteSpace(_options.TeamId))
-        query.Add(new KeyValuePair<string, string>("teamId", _options.TeamId!));
-      query.Add(new KeyValuePair<string, string>("projectId", _options.ProjectId));
+            if (!string.IsNullOrWhiteSpace(_options.TeamId))
+                query.Add(new KeyValuePair<string, string>("teamId", _options.TeamId!));
+            query.Add(new KeyValuePair<string, string>("projectId", _options.ProjectId));
 
-      var qs = string.Join("&", query.Select(kv => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value)}"));
-      var separator = path.Contains('?') ? "&" : "?";
-      return $"{path}{separator}{qs}";
+            var qs = string.Join("&", query.Select(kv => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value)}"));
+            var separator = path.Contains('?') ? "&" : "?";
+            return $"{path}{separator}{qs}";
+        }
+
+        [LoggerMessage(Level = LogLevel.Error, Message = "Error fetching Vercel analytics count")]
+        private static partial void LogCountError(ILogger logger, Exception ex);
+
+        [LoggerMessage(Level = LogLevel.Error, Message = "Error fetching Vercel analytics aggregate by {By}")]
+        private static partial void LogAggregateError(ILogger logger, Exception ex, string by);
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Error fetching Vercel analytics count")]
-    private static partial void LogCountError(ILogger logger, Exception ex);
+    public class VercelCountResponseDto
+    {
+        [JsonPropertyName("data")]
+        public VercelCountDataDto? Data { get; set; }
+    }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Error fetching Vercel analytics aggregate by {By}")]
-    private static partial void LogAggregateError(ILogger logger, Exception ex, string by);
-  }
+    public class VercelCountDataDto
+    {
+        [JsonPropertyName("visitors")]
+        public int Visitors { get; set; }
 
-  public class VercelCountResponseDto
-  {
-    [JsonPropertyName("data")]
-    public VercelCountDataDto? Data { get; set; }
-  }
+        [JsonPropertyName("pageviews")]
+        public int PageViews { get; set; }
+    }
 
-  public class VercelCountDataDto
-  {
-    [JsonPropertyName("visitors")]
-    public int Visitors { get; set; }
+    public class VercelAggregateResponseDto
+    {
+        [JsonPropertyName("data")]
+        public List<VercelAggregateRowDto>? Data { get; set; }
+    }
 
-    [JsonPropertyName("pageviews")]
-    public int PageViews { get; set; }
-  }
+    public class VercelAggregateRowDto
+    {
+        [JsonPropertyName("visitors")]
+        public int Visitors { get; set; }
 
-  public class VercelAggregateResponseDto
-  {
-    [JsonPropertyName("data")]
-    public List<VercelAggregateRowDto>? Data { get; set; }
-  }
+        [JsonPropertyName("pageviews")]
+        public int PageViews { get; set; }
 
-  public class VercelAggregateRowDto
-  {
-    [JsonPropertyName("visitors")]
-    public int Visitors { get; set; }
-
-    [JsonPropertyName("pageviews")]
-    public int PageViews { get; set; }
-
-    [JsonExtensionData]
-    public Dictionary<string, JsonElement> Extra { get; set; } = [];
-  }
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement> Extra { get; set; } = [];
+    }
 }

@@ -2,11 +2,11 @@ using Ticketa.Core.Entities;
 
 namespace Ticketa.Core.Specifications
 {
-  public class BookedSeatByShowtimeIdSpecification : BaseSpecification<BookedSeat>
-  {
-    public BookedSeatByShowtimeIdSpecification(int showtimeId)
+    public class BookedSeatByShowtimeIdSpecification : BaseSpecification<BookedSeat>
     {
-      AddCriteria(s => s.ShowtimeId == showtimeId);
+        public BookedSeatByShowtimeIdSpecification(int showtimeId)
+        {
+            AddCriteria(s => s.ShowtimeId == showtimeId);
+        }
     }
-  }
 }

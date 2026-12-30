@@ -1,9 +1,9 @@
-﻿namespace Ticketa.Core.Enums
+namespace Ticketa.Core.Enums
 {
-  public enum MovieStatus
-  {
-    Active,
-    ComingSoon,
-    Archived
-  }
+    public enum MovieStatus
+    {
+        Active,
+        ComingSoon,
+        Archived
+    }
 }

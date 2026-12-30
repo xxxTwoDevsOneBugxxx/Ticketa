@@ -1,10 +1,10 @@
-﻿using Ticketa.Core.Entities;
+using Ticketa.Core.Entities;
 
 namespace Ticketa.Core.Interfaces.IRepositories
 {
-  public interface IBookingRepository : IGenericRepository<Booking>
-  {
-    Task<Booking?> GetBookingByRefrenceAsync(string reference, CancellationToken ct = default);
-    Task<bool> AnyForShowtimeAsync(int showtimeId);
-  }
+    public interface IBookingRepository : IGenericRepository<Booking>
+    {
+        Task<Booking?> GetBookingByRefrenceAsync(string reference, CancellationToken ct = default);
+        Task<bool> AnyForShowtimeAsync(int showtimeId);
+    }
 }

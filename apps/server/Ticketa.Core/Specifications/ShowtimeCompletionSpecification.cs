@@ -3,11 +3,11 @@ using Ticketa.Core.Enums;
 
 namespace Ticketa.Core.Specifications
 {
-  public class ShowtimeCompletionSpecification : BaseSpecification<Showtime>
-  {
-    public ShowtimeCompletionSpecification()
+    public class ShowtimeCompletionSpecification : BaseSpecification<Showtime>
     {
-      AddCriteria(s => s.Status == ShowtimeStatus.Completed && !s.IsArchived && s.EndTime < DateTime.UtcNow);
+        public ShowtimeCompletionSpecification()
+        {
+            AddCriteria(s => s.Status == ShowtimeStatus.Completed && !s.IsArchived && s.EndTime < DateTime.UtcNow);
+        }
     }
-  }
 }

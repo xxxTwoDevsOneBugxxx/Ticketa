@@ -1,14 +1,14 @@
-﻿using Ticketa.Core.Entities;
+using Ticketa.Core.Entities;
 
 namespace Ticketa.Core.Specifications
 {
-  public class ShowtimeByIdSpecification : BaseSpecification<Showtime>
-  {
-    public ShowtimeByIdSpecification(int id)
+    public class ShowtimeByIdSpecification : BaseSpecification<Showtime>
     {
-      AddCriteria(s => s.Id == id);
-      AddInclude(s => s.Movie);
-      AddInclude(s => s.Hall);
+        public ShowtimeByIdSpecification(int id)
+        {
+            AddCriteria(s => s.Id == id);
+            AddInclude(s => s.Movie);
+            AddInclude(s => s.Hall);
+        }
     }
-  }
 }

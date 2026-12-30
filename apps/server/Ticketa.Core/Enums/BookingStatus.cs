@@ -1,9 +1,9 @@
-﻿namespace Ticketa.Core.Enums
+namespace Ticketa.Core.Enums
 {
-  public enum BookingStatus
-  {
-    Pending,
-    Confirmed,
-    Cancelled
-  }
+    public enum BookingStatus
+    {
+        Pending,
+        Confirmed,
+        Cancelled
+    }
 }

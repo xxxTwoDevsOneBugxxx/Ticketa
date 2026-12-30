@@ -1,4 +1,4 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -173,7 +173,7 @@ namespace Ticketa.Tests.Concurrency
             LogMessage($"❌ CONFLICTED USERS ({losers.Count} Total):");
             foreach (var loser in losers.OrderBy(l => l.UserIndex))
             {
-                var conflictSeatStr = loser.Result.ConflictingSeats != null 
+                var conflictSeatStr = loser.Result.ConflictingSeats != null
                     ? string.Join(", ", loser.Result.ConflictingSeats.Select(s => $"R{s.Row}S{s.SeatNumber}"))
                     : "None";
                 LogMessage($"   - User #{loser.UserIndex} (ID: {loser.UserId}) -> Conflict on: [{conflictSeatStr}]");

@@ -1,9 +1,9 @@
-﻿namespace Ticketa.Core.Enums
+namespace Ticketa.Core.Enums
 {
-  public enum HallType
-  {
-    Standard,
-    IMAX,
-    Gold
-  }
+    public enum HallType
+    {
+        Standard,
+        IMAX,
+        Gold
+    }
 }

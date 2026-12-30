@@ -3,14 +3,14 @@ using Ticketa.Core.Enums;
 
 namespace Ticketa.Core.Specifications
 {
-  public class ShowtimeCloseBookingsSpecification : BaseSpecification<Showtime>
-  {
-    public ShowtimeCloseBookingsSpecification()
+    public class ShowtimeCloseBookingsSpecification : BaseSpecification<Showtime>
     {
-      AddCriteria(s =>
-        (s.Status == ShowtimeStatus.Scheduled || s.Status == ShowtimeStatus.SoldOut)
-        && !s.IsArchived
-        && s.StartTime <= DateTime.UtcNow.AddMinutes(10));
+        public ShowtimeCloseBookingsSpecification()
+        {
+            AddCriteria(s =>
+              (s.Status == ShowtimeStatus.Scheduled || s.Status == ShowtimeStatus.SoldOut)
+              && !s.IsArchived
+              && s.StartTime <= DateTime.UtcNow.AddMinutes(10));
+        }
     }
-  }
 }

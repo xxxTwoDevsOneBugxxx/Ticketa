@@ -1,8 +1,8 @@
-﻿namespace Ticketa.Core.DTOs
+namespace Ticketa.Core.DTOs
 {
-  public class SeatDto
-  {
-    public int Row { get; set; }
-    public int SeatNumber { get; set; }
-  }
+    public class SeatDto
+    {
+        public int Row { get; set; }
+        public int SeatNumber { get; set; }
+    }
 }

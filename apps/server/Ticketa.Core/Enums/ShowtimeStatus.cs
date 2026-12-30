@@ -1,9 +1,9 @@
-﻿namespace Ticketa.Core.Enums
+namespace Ticketa.Core.Enums
 {
-  public enum ShowtimeStatus
-  {
-    Scheduled,
-    SoldOut,
-    Completed
-  }
+    public enum ShowtimeStatus
+    {
+        Scheduled,
+        SoldOut,
+        Completed
+    }
 }

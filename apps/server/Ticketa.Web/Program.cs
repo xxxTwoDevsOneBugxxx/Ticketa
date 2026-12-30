@@ -19,8 +19,8 @@ StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
 
 builder.Services.ConfigureApplicationCookie(opt =>
 {
-  opt.LoginPath = "/Auth/Login";
-  opt.AccessDeniedPath = "/Auth/AccessDenied";
+    opt.LoginPath = "/Auth/Login";
+    opt.AccessDeniedPath = "/Auth/AccessDenied";
 });
 
 builder.Services.AddTicketaAuthorization();
@@ -28,8 +28,8 @@ builder.Services.AddScoped<IUserClaimsPrincipalFactory<AppUser>, CustomClaimsPri
 
 builder.Services.Configure<CookiePolicyOptions>(options =>
 {
-  options.Secure = CookieSecurePolicy.Always;  // forces Secure on all cookies
-  options.MinimumSameSitePolicy = SameSiteMode.Lax;
+    options.Secure = CookieSecurePolicy.Always;  // forces Secure on all cookies
+    options.MinimumSameSitePolicy = SameSiteMode.Lax;
 });
 
 var app = builder.Build();
@@ -40,9 +40,9 @@ await DbInitializer.SeedAdminPermissionsAsync(app.Services);
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-  app.UseExceptionHandler("/Home/Error");
-  // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-  app.UseHsts();
+    app.UseExceptionHandler("/Home/Error");
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseHsts();
 }
 
 app.UseHttpsRedirection();

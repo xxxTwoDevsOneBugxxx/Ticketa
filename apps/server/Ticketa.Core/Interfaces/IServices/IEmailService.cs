@@ -1,11 +1,11 @@
-﻿namespace Ticketa.Core.Interfaces.IServices
+namespace Ticketa.Core.Interfaces.IServices
 {
-  public interface IEmailService
-  {
-    Task SendEmailAsync(string recipient, string subject, string htmlBody);
+    public interface IEmailService
+    {
+        Task SendEmailAsync(string recipient, string subject, string htmlBody);
 
-    Task SendEmailWithInlineImageAsync(
-        string recipient, string subject, string htmlBody,
-        byte[] imageBytes, string contentId, CancellationToken ct = default);
-  }
+        Task SendEmailWithInlineImageAsync(
+            string recipient, string subject, string htmlBody,
+            byte[] imageBytes, string contentId, CancellationToken ct = default);
+    }
 }

@@ -1,8 +1,8 @@
-﻿namespace Ticketa.Infrastructure.Service
+namespace Ticketa.Infrastructure.Service
 {
-  public class EmailTemplates
-  {
-    private static string EmailLayout(string title, string content) => $"""
+    public class EmailTemplates
+    {
+        private static string EmailLayout(string title, string content) => $"""
         <div style="background-color: #f3f4f6; padding: 40px 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
             <div style="max-width: 600px; margin: auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);">
                 <div style="background-color: #e11d48; padding: 32px 24px; text-align: center;">
@@ -21,9 +21,9 @@
             </div>
         </div>
     """;
-    public static string VerificationCode(string code)
-    {
-      var content = $"""
+        public static string VerificationCode(string code)
+        {
+            var content = $"""
             <p>Welcome to Ticketa! Use the verification code below to secure your account. This code is valid for <strong>15 minutes</strong>.</p>
             <div style="
                 font-family: 'Courier New', Courier, monospace;
@@ -42,12 +42,12 @@
             </div>
             <p style="font-size: 14px; color: #64748b;">If you didn't create an account, you can safely ignore this email.</p>
         """;
-      return EmailLayout("Verify Your Email", content);
-    }
+            return EmailLayout("Verify Your Email", content);
+        }
 
-    public static string ForgotPassword(string userName, string resetLink)
-    {
-      var content = $"""
+        public static string ForgotPassword(string userName, string resetLink)
+        {
+            var content = $"""
             <h3>Hello {userName},</h3>
             <p>We received a request to reset the password for your Ticketa account. No worries, it happens to the best of us!</p>
             <p>Click the button below to choose a new password. This link will expire in <strong>1 hour</strong>.</p>
@@ -66,12 +66,12 @@
             </div>
             <p style="font-size: 14px; color: #64748b;">If you didn't request a password reset, please ignore this email or contact support if you have concerns.</p>
         """;
-      return EmailLayout("Reset Your Password", content);
-    }
+            return EmailLayout("Reset Your Password", content);
+        }
 
-    public static string PasswordReset(string name, string resetLink)
-    {
-      var content = $"""
+        public static string PasswordReset(string name, string resetLink)
+        {
+            var content = $"""
       <div style="font-family:sans-serif;max-width:480px;margin:auto;padding:24px">
           <h2>Hello {name},</h2>
 
@@ -90,15 +90,15 @@
           <p>If you didn't request this, ignore this email.</p>
       </div>
       """;
-      return EmailLayout("Password Reset Request", content);
-    }
+            return EmailLayout("Password Reset Request", content);
+        }
 
-    public static string BookingConfirmation(
-        string name, string movieTitle, DateTime showtimeStart,
-        string hallName, IEnumerable<string> seats,
-        decimal totalAmount, string bookingReference, string qrContentId, string? backdropUrl)
-    {
-      var content = $"""
+        public static string BookingConfirmation(
+            string name, string movieTitle, DateTime showtimeStart,
+            string hallName, IEnumerable<string> seats,
+            decimal totalAmount, string bookingReference, string qrContentId, string? backdropUrl)
+        {
+            var content = $"""
             {(string.IsNullOrEmpty(backdropUrl) ? "" : $"""
             <div style="text-align:center;margin:0 0 16px 0">
               <img src="{backdropUrl}" alt="{movieTitle} backdrop" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px" />
@@ -117,7 +117,7 @@
               <p style="font-size:12px;color:#94a3b8">Show this at the entrance</p>
             </div>
         """;
-      return EmailLayout("Booking Confirmation", content);
+            return EmailLayout("Booking Confirmation", content);
+        }
     }
-  }
 }

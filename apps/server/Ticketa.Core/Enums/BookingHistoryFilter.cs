@@ -1,9 +1,9 @@
 namespace Ticketa.Core.Enums
 {
-  public enum BookingHistoryFilter
-  {
-    All,
-    Upcoming,
-    Past
-  }
+    public enum BookingHistoryFilter
+    {
+        All,
+        Upcoming,
+        Past
+    }
 }

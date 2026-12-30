@@ -8,24 +8,24 @@ using Xunit;
 
 namespace Ticketa.Tests.Infrastructure.Services
 {
-  public class TmdbServiceTests
-  {
-    private readonly IConfiguration _configuration;
-    private readonly ILogger<TmdbService> _logger;
-
-    public TmdbServiceTests()
+    public class TmdbServiceTests
     {
-      _configuration = new ConfigurationBuilder()
-          .AddInMemoryCollection(new Dictionary<string, string?> { { "Tmdb:ApiKey", "test-tmdb-key-123" } })
-          .Build();
-      _logger = Mock.Of<ILogger<TmdbService>>();
-    }
+        private readonly IConfiguration _configuration;
+        private readonly ILogger<TmdbService> _logger;
 
-    [Fact]
-    public async Task GetPopularMoviesAsyncWhenApiReturnsMoviesReturnsMovieList()
-    {
-      // Arrange
-      var json = """
+        public TmdbServiceTests()
+        {
+            _configuration = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?> { { "Tmdb:ApiKey", "test-tmdb-key-123" } })
+                .Build();
+            _logger = Mock.Of<ILogger<TmdbService>>();
+        }
+
+        [Fact]
+        public async Task GetPopularMoviesAsyncWhenApiReturnsMoviesReturnsMovieList()
+        {
+            // Arrange
+            var json = """
       {
         "page": 1,
         "results": [
@@ -33,25 +33,25 @@ namespace Ticketa.Tests.Infrastructure.Services
         ]
       }
       """;
-      var handler = new FakeHttpMessageHandler(json);
-      var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
+            var handler = new FakeHttpMessageHandler(json);
+            var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
 
-      var sut = new TmdbService(httpClient, _configuration, _logger);
+            var sut = new TmdbService(httpClient, _configuration, _logger);
 
-      // Act
-      var result = await sut.GetPopularMoviesAsync();
+            // Act
+            var result = await sut.GetPopularMoviesAsync();
 
-      // Assert
-      Assert.Single(result);
-      Assert.Equal(550, result[0].TmdbId);
-      Assert.Equal("Fight Club", result[0].Title);
-    }
+            // Assert
+            Assert.Single(result);
+            Assert.Equal(550, result[0].TmdbId);
+            Assert.Equal("Fight Club", result[0].Title);
+        }
 
-    [Fact]
-    public async Task GetMovieByIdAsyncWhenApiReturnsMovieReturnsMovieDetail()
-    {
-      // Arrange
-      var json = """
+        [Fact]
+        public async Task GetMovieByIdAsyncWhenApiReturnsMovieReturnsMovieDetail()
+        {
+            // Arrange
+            var json = """
       {
         "id": 550,
         "title": "Fight Club",
@@ -59,25 +59,25 @@ namespace Ticketa.Tests.Infrastructure.Services
         "overview": "An insomniac office worker..."
       }
       """;
-      var handler = new FakeHttpMessageHandler(json);
-      var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
+            var handler = new FakeHttpMessageHandler(json);
+            var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
 
-      var sut = new TmdbService(httpClient, _configuration, _logger);
+            var sut = new TmdbService(httpClient, _configuration, _logger);
 
-      // Act
-      var result = await sut.GetMovieByIdAsync(550);
+            // Act
+            var result = await sut.GetMovieByIdAsync(550);
 
-      // Assert
-      Assert.NotNull(result);
-      Assert.Equal(550, result.TmdbId);
-      Assert.Equal("Fight Club", result.Title);
-    }
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(550, result.TmdbId);
+            Assert.Equal("Fight Club", result.Title);
+        }
 
-    [Fact]
-    public async Task GetTrailerKeyAsyncWhenOfficialYouTubeTrailerExistsReturnsTrailerKey()
-    {
-      // Arrange
-      var json = """
+        [Fact]
+        public async Task GetTrailerKeyAsyncWhenOfficialYouTubeTrailerExistsReturnsTrailerKey()
+        {
+            // Arrange
+            var json = """
       {
         "id": 550,
         "results": [
@@ -86,23 +86,23 @@ namespace Ticketa.Tests.Infrastructure.Services
         ]
       }
       """;
-      var handler = new FakeHttpMessageHandler(json);
-      var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
+            var handler = new FakeHttpMessageHandler(json);
+            var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
 
-      var sut = new TmdbService(httpClient, _configuration, _logger);
+            var sut = new TmdbService(httpClient, _configuration, _logger);
 
-      // Act
-      var key = await sut.GetTrailerKeyAsync(550);
+            // Act
+            var key = await sut.GetTrailerKeyAsync(550);
 
-      // Assert
-      Assert.Equal("official_trailer_key", key);
-    }
+            // Assert
+            Assert.Equal("official_trailer_key", key);
+        }
 
-    [Fact]
-    public async Task SearchMoviesAsyncWhenArabicQuerySearchesWithArabicLanguageHeader()
-    {
-      // Arrange
-      var json = """
+        [Fact]
+        public async Task SearchMoviesAsyncWhenArabicQuerySearchesWithArabicLanguageHeader()
+        {
+            // Arrange
+            var json = """
       {
         "page": 1,
         "results": [
@@ -110,24 +110,24 @@ namespace Ticketa.Tests.Infrastructure.Services
         ]
       }
       """;
-      var handler = new FakeHttpMessageHandler(json);
-      var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
+            var handler = new FakeHttpMessageHandler(json);
+            var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
 
-      var sut = new TmdbService(httpClient, _configuration, _logger);
+            var sut = new TmdbService(httpClient, _configuration, _logger);
 
-      // Act
-      var result = await sut.SearchMoviesAsync("فيلم");
+            // Act
+            var result = await sut.SearchMoviesAsync("فيلم");
 
-      // Assert
-      Assert.Single(result);
-      Assert.Equal(123, result[0].TmdbId);
-    }
+            // Assert
+            Assert.Single(result);
+            Assert.Equal(123, result[0].TmdbId);
+        }
 
-    [Fact]
-    public async Task GetCreditsAsyncWhenApiReturnsCastReturnsCredits()
-    {
-      // Arrange
-      var json = """
+        [Fact]
+        public async Task GetCreditsAsyncWhenApiReturnsCastReturnsCredits()
+        {
+            // Arrange
+            var json = """
       {
         "id": 550,
         "cast": [
@@ -135,38 +135,38 @@ namespace Ticketa.Tests.Infrastructure.Services
         ]
       }
       """;
-      var handler = new FakeHttpMessageHandler(json);
-      var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
+            var handler = new FakeHttpMessageHandler(json);
+            var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
 
-      var sut = new TmdbService(httpClient, _configuration, _logger);
+            var sut = new TmdbService(httpClient, _configuration, _logger);
 
-      // Act
-      var result = await sut.GetCreditsAsync(550);
+            // Act
+            var result = await sut.GetCreditsAsync(550);
 
-      // Assert
-      Assert.NotNull(result);
-      Assert.Single(result.Cast);
-      Assert.Equal("Brad Pitt", result.Cast[0].Name);
+            // Assert
+            Assert.NotNull(result);
+            Assert.Single(result.Cast);
+            Assert.Equal("Brad Pitt", result.Cast[0].Name);
+        }
+
+        [Fact]
+        public async Task ErrorHandlingWhenApiReturns500LogsAndReturnsSafeDefault()
+        {
+            // Arrange
+            var handler = new FakeHttpMessageHandler("Internal Server Error", HttpStatusCode.InternalServerError);
+            var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
+
+            var sut = new TmdbService(httpClient, _configuration, _logger);
+
+            // Act
+            var popular = await sut.GetPopularMoviesAsync();
+            var trailer = await sut.GetTrailerKeyAsync(550);
+            var credits = await sut.GetCreditsAsync(550);
+
+            // Assert
+            Assert.Empty(popular);
+            Assert.Null(trailer);
+            Assert.Null(credits);
+        }
     }
-
-    [Fact]
-    public async Task ErrorHandlingWhenApiReturns500LogsAndReturnsSafeDefault()
-    {
-      // Arrange
-      var handler = new FakeHttpMessageHandler("Internal Server Error", HttpStatusCode.InternalServerError);
-      var httpClient = new HttpClient(handler) { BaseAddress = new Uri("https://api.themoviedb.org/3/") };
-
-      var sut = new TmdbService(httpClient, _configuration, _logger);
-
-      // Act
-      var popular = await sut.GetPopularMoviesAsync();
-      var trailer = await sut.GetTrailerKeyAsync(550);
-      var credits = await sut.GetCreditsAsync(550);
-
-      // Assert
-      Assert.Empty(popular);
-      Assert.Null(trailer);
-      Assert.Null(credits);
-    }
-  }
 }
