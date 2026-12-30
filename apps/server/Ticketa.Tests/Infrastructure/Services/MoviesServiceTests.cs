@@ -8,7 +8,7 @@ using Ticketa.Core.Enums;
 using Ticketa.Core.Helpers;
 using Ticketa.Core.Interfaces;
 using Ticketa.Core.Interfaces.IRepositories;
-using Ticketa.Core.Interfaces.Services;
+using Ticketa.Core.Interfaces.IServices;
 using Ticketa.Core.Specifications;
 using Ticketa.Infrastructure.Service;
 using Xunit;

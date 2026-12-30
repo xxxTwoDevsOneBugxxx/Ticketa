@@ -1,6 +1,6 @@
 using Ticketa.Core.Entities;
 using Ticketa.Core.Enums;
-using Ticketa.Infrastructure.Specification;
+using Ticketa.Core.Specifications;
 using Xunit;
 
 namespace Ticketa.Tests.Core.Specifications

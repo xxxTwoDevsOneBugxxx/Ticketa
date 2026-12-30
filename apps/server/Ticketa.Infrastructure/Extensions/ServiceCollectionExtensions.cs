@@ -9,7 +9,6 @@ using Ticketa.Core.Entities;
 using Ticketa.Core.Helpers;
 using Ticketa.Core.Interfaces;
 using Ticketa.Core.Interfaces.IServices;
-using Ticketa.Core.Interfaces.Services;
 using Ticketa.Core.Mapping;
 using Ticketa.Core.Settings;
 using Ticketa.Infrastructure.Authorization;

@@ -1,8 +1,7 @@
 using Ticketa.Core.Entities;
 using Ticketa.Core.Enums;
-using Ticketa.Core.Specifications;
 
-namespace Ticketa.Infrastructure.Specification
+namespace Ticketa.Core.Specifications
 {
     public class BookingHistoryCountSpecification : BaseSpecification<Booking>
     {
@@ -10,8 +9,8 @@ namespace Ticketa.Infrastructure.Specification
         {
             var now = DateTime.UtcNow;
             AddCriteria(b => b.UserId == userId
-              && (filter != BookingHistoryFilter.Upcoming || b.Showtime.StartTime >= now)
-              && (filter != BookingHistoryFilter.Past || b.Showtime.StartTime < now));
+                && (filter != BookingHistoryFilter.Upcoming || b.Showtime.StartTime >= now)
+                && (filter != BookingHistoryFilter.Past || b.Showtime.StartTime < now));
         }
     }
 }

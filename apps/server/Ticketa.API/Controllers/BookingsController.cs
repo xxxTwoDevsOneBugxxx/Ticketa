@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using Ticketa.Core.DTOs;
-using Ticketa.Core.Interfaces.IRepositories;
+using Ticketa.Core.Interfaces.IServices;
 
 namespace Ticketa.API.Controllers
 {

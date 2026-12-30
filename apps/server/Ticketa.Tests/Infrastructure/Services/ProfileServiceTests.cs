@@ -8,7 +8,7 @@ using Ticketa.Core.Helpers;
 using Ticketa.Core.Interfaces;
 using Ticketa.Core.Interfaces.IRepositories;
 using Ticketa.Infrastructure.Service;
-using Ticketa.Infrastructure.Specification;
+using Ticketa.Core.Specifications;
 using Ticketa.Tests.Helpers;
 using Ticketa.Tests.TestBuilders;
 using Xunit;

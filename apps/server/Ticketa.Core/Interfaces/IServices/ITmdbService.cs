@@ -1,6 +1,6 @@
 using Ticketa.Core.DTOs;
 
-namespace Ticketa.Core.Interfaces.Services
+namespace Ticketa.Core.Interfaces.IServices
 {
     public interface ITmdbService
     {

@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Mvc;
 using Ticketa.Core.DTOs;
 using Ticketa.Core.Enums;
 using Ticketa.Core.Interfaces.IServices;
-using Ticketa.Core.Interfaces.Services;
 using Ticketa.Infrastructure.Authorization;
 using Ticketa.Web.ViewModels;
 using static Ticketa.Core.Helpers.Permissions;

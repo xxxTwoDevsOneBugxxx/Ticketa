@@ -4,7 +4,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Ticketa.Core.DTOs;
-using Ticketa.Core.Interfaces.Services;
+using Ticketa.Core.Interfaces.IServices;
 
 namespace Ticketa.Infrastructure.ExternalService
 {

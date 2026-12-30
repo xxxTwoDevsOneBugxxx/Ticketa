@@ -7,7 +7,6 @@ using Ticketa.Core.Enums;
 using Ticketa.Core.Helpers;
 using Ticketa.Core.Interfaces;
 using Ticketa.Core.Interfaces.IServices;
-using Ticketa.Core.Interfaces.Services;
 using Ticketa.Core.Specifications;
 
 namespace Ticketa.Infrastructure.Service

@@ -1,7 +1,7 @@
 using Ticketa.Core.DTOs;
 using Ticketa.Core.Entities;
 
-namespace Ticketa.Core.Interfaces.IRepositories
+namespace Ticketa.Core.Interfaces.IServices
 {
     public interface IBookingService
     {
